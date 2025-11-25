@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Définition du rapport PDF -->
+    <record id="action_report_questionnaire" model="ir.actions.report">
+        <field name="name">Questionnaire d'Acceptation (PDF)</field>
+        <field name="model">sabs.questionnaire</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">sabs_crm_questionnaire.report_questionnaire_document</field>
+        <field name="report_file">sabs_crm_questionnaire.report_questionnaire_document</field>
+        <field name="print_report_name">'Questionnaire_Acceptation_%s' % (object.name)</field>
+        <field name="binding_model_id" ref="model_sabs_questionnaire"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>
