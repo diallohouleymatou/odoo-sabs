@@ -1,0 +1,388 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Action pour ouvrir la liste des questionnaires -->
+    <record id="sabs_questionnaire_action" model="ir.actions.act_window">
+        <field name="name">Questionnaires d'Acceptation</field>
+        <field name="res_model">sabs.questionnaire</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Créer un nouveau questionnaire d'acceptation de mandat
+            </p>
+        </field>
+    </record>
+
+    <!-- Vue List pour Révisions -->
+    <record id="sabs_questionnaire_revision_view_tree" model="ir.ui.view">
+        <field name="name">sabs.questionnaire.revision.view.tree</field>
+        <field name="model">sabs.questionnaire.revision</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="revision"/>
+                <field name="date"/>
+                <field name="objet"/>
+                <field name="auteur_id"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Vue List pour Actionnariat -->
+    <record id="sabs_actionnariat_view_tree" model="ir.ui.view">
+        <field name="name">sabs.actionnariat.view.tree</field>
+        <field name="model">sabs.actionnariat</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name"/>
+                <field name="montant_fcfa"/>
+                <field name="pourcentage_detention" widget="percentage"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Vue Tree (Liste) -->
+    <record id="sabs_questionnaire_view_tree" model="ir.ui.view">
+        <field name="name">sabs.questionnaire.view.tree</field>
+        <field name="model">sabs.questionnaire</field>
+        <field name="arch" type="xml">
+            <list string="Questionnaires d'Acceptation">
+                <field name="name"/>
+                <field name="lead_id"/>
+                <field name="partner_id"/>
+                <field name="date_creation"/>
+                <field name="decision_finale"/>
+                <field name="state"
+                       widget="badge"
+                       decoration-success="state == 'validated'"
+                       decoration-danger="state == 'refused'"
+                       decoration-info="state in ['draft', 'in_review']"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Vue Form (Formulaire) -->
+    <record id="sabs_questionnaire_view_form" model="ir.ui.view">
+        <field name="name">sabs.questionnaire.view.form</field>
+        <field name="model">sabs.questionnaire</field>
+        <field name="arch" type="xml">
+            <form string="Questionnaire d'Acceptation">
+                <header>
+                    <button name="action_validate_questionnaire"
+                            type="object"
+                            string="Valider Décision"
+                            class="oe_highlight"
+                            invisible="state in ['validated', 'refused']"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,to_approve,validated"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="%(sabs_crm_questionnaire.action_report_questionnaire)d"
+                                type="action"
+                                string="Imprimer le Questionnaire"
+                                icon="fa-print"
+                                class="oe_stat_button"/>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="lead_id"/>
+                            <field name="partner_id"/>
+                        </group>
+                        <group>
+                            <field name="date_creation"/>
+                            <field name="redacteur_id"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <!-- ========== Page 0: Traçabilité & Révisions ========== -->
+                        <page string="0. Traçabilité &amp; Révisions" name="page_tracabilite">
+                            <group>
+                                <group string="Traçabilité (Rédaction, Vérification, Approbation)">
+                                    <field name="redacteur_id" readonly="1"/>
+                                    <field name="verification_name"/>
+                                    <field name="approbation_name"/>
+                                </group>
+                            </group>
+                            <separator string="Historique des Révisions"/>
+                            <field name="revision_ids"/>
+                        </page>
+
+                        <!-- ========== Page 1: Objectifs & Usage ========== -->
+                        <page string="1. Objectifs &amp; Usage" name="page_objectifs">
+                            <group>
+                                <separator string="OBJECTIFS"/>
+                                <div>
+                                    <p style="margin: 10px 0;">
+                                        Les politiques et procédures pour l'acceptation des missions sont destinées à obtenir
+                                        l'assurance raisonnable que nous n'acceptons un mandat que si :
+                                    </p>
+                                    <ul style="margin-left: 20px;">
+                                        <li>Nous sommes compétents pour effectuer le travail et possédons les capacités nécessaires.</li>
+                                        <li>Nous pouvons nous conformer aux règles d'éthique pertinentes.</li>
+                                        <li>Nous avons pris en considération l'intégrité du client et ne disposons d'aucune information qui nous conduirait à conclure que le client manque d'intégrité.</li>
+                                    </ul>
+                                </div>
+                                <separator string="MODALITÉS D'UTILISATION"/>
+                                <div>
+                                    <p style="margin: 10px 0;">
+                                        Ce questionnaire d'acceptation est rempli lors de la phase d'acceptation de la mission.
+                                        L'acceptation doit être approuvée au niveau approprié dans le cabinet avant que la lettre
+                                        de mission ne soit envoyée.
+                                    </p>
+                                </div>
+                            </group>
+                        </page>
+
+                        <!-- ========== Page 2: Travaux Préalables ========== -->
+                        <page string="2. Travaux Préalables" name="page_travaux_prealables">
+                            <separator string="Travaux Préalables à l'Acceptation"/>
+                            <group>
+                                <field name="check_connaissance_entreprise" widget="boolean_toggle"/>
+                                <field name="check_consultation_bases" widget="boolean_toggle"/>
+                                <field name="check_respect_independance" widget="boolean_toggle"/>
+                                <field name="check_absence_conflits" widget="boolean_toggle"/>
+                                <field name="check_nature_mission" widget="boolean_toggle"/>
+                                <field name="check_montant_honoraires" widget="boolean_toggle"/>
+                                <field name="check_intervention_confreres" widget="boolean_toggle"/>
+                                <field name="check_capacite_service" widget="boolean_toggle"/>
+                                <field name="check_echanges_tiers" widget="boolean_toggle"/>
+                                <field name="check_renseignements_personnel" widget="boolean_toggle"/>
+                            </group>
+                        </page>
+
+                        <!-- ========== Page 3: Entité & Actionnariat ========== -->
+                        <page string="3. Entité &amp; Actionnariat" name="page_entite">
+                            <separator string="1. Informations relatives à l'entité"/>
+                            <group>
+                                <group>
+                                    <field name="entity_address"/>
+                                    <field name="legal_form"/>
+                                    <field name="activity_sector"/>
+                                    <field name="direction_structure"/>
+                                    <field name="dirigeants_list"/>
+                                </group>
+                                <group>
+                                    <field name="has_international_ops" widget="radio"/>
+                                    <field name="is_listed" widget="radio"/>
+                                    <field name="cotation_market" invisible="is_listed != 'oui'"/>
+                                    <field name="is_group_member" widget="radio"/>
+                                    <field name="group_name" invisible="is_group_member != 'oui'"/>
+                                    <field name="is_parent_company" widget="radio"/>
+                                </group>
+                            </group>
+                            <separator string="Actionnariat (Identité, Montant, % de détention)"/>
+                            <field name="actionnariat_ids"/>
+                        </page>
+
+                        <!-- ========== Page 4: Données Financières ========== -->
+                        <page string="4. Données Financières" name="page_donnees_financieres">
+                            <separator string="Principales données financières (2023)"/>
+                            <group>
+                                <field name="company_currency_id" invisible="1"/>
+                                <group>
+                                    <label for="bilan_2023" string="Total Bilan 2023"/>
+                                    <div class="o_row">
+                                        <field name="bilan_2023" class="oe_inline"/>
+                                        <span class="oe_inline">FCFA</span>
+                                    </div>
+                                    <label for="ca_2023" string="Chiffre d'affaires 2023"/>
+                                    <div class="o_row">
+                                        <field name="ca_2023" class="oe_inline"/>
+                                        <span class="oe_inline">FCFA</span>
+                                    </div>
+                                    <label for="resultat_2023" string="Résultat 2023"/>
+                                    <div class="o_row">
+                                        <field name="resultat_2023" class="oe_inline"/>
+                                        <span class="oe_inline">FCFA</span>
+                                    </div>
+                                </group>
+                            </group>
+                        </page>
+
+                        <!-- ========== Page 5: Infos Commissariat aux Comptes ========== -->
+                        <page string="5. Infos C. aux Comptes" name="page_cac">
+                            <separator string="2. Informations relatives au commissariat aux comptes"/>
+                            <group>
+                                <field name="has_statutory_auditor" widget="radio"/>
+                                <field name="is_first_mandate" widget="radio"/>
+                                <field name="cac_previous_name" invisible="is_first_mandate == 'oui'"/>
+                                <field name="has_coca" widget="radio"/>
+                                <field name="coca_name" invisible="has_coca == 'non'"/>
+                            </group>
+                        </page>
+
+                        <!-- ========== Page 6: Background Checks ========== -->
+                        <page string="6. Background Checks" name="page_background">
+                            <separator string="3. Recherche d'informations sur les dirigeants et actionnaires"/>
+                            <group string="Avons-nous procédé à une recherche d'informations portant sur :">
+                                <field name="check_dirigeants" widget="boolean_toggle"/>
+                                <field name="check_key_officers" widget="boolean_toggle"/>
+                                <field name="check_actionnaires_gt_20" widget="boolean_toggle"/>
+                            </group>
+                            <group string="Résultats des recherches">
+                                <field name="background_check_moteur"/>
+                                <field name="background_check_date"/>
+                                <field name="background_check_keywords"/>
+                                <field name="background_check_summary"/>
+                                <field name="background_check_issues"/>
+                            </group>
+                        </page>
+
+                        <!-- ========== Page 7: Risques (Intégrité) ========== -->
+                        <page string="7. Risques (Intégrité)" name="page_risques_integrite">
+                            <separator string="4. Facteurs de risques généraux (Intégrité &amp; Gouvernance)"/>
+                            <p class="text-muted">
+                                Coter le risque: Pas de risque (Faible) / Un peu sup. à la moyenne (Normal) /
+                                Assez sup. à la moyenne (Moyen Sup) / Risque Élevé (Élevé)
+                            </p>
+                            <group>
+                                <field name="risk_integrity" widget="radio"/>
+                                <field name="risk_illegal_acts" widget="radio"/>
+                                <field name="risk_governance_attitude" widget="radio"/>
+                            </group>
+                        </page>
+
+                        <!-- ========== Page 8: Risques (Contrôle) ========== -->
+                        <page string="8. Risques (Contrôle)" name="page_risques_controle">
+                            <separator string="4. Facteurs de risques généraux (Environnement de Contrôle)"/>
+                            <group>
+                                <field name="risk_control_env" widget="radio"/>
+                                <field name="risk_identify_risks" widget="radio"/>
+                                <field name="risk_internal_control_quality" widget="radio"/>
+                                <field name="risk_si_quality" widget="radio"/>
+                            </group>
+                        </page>
+
+                        <!-- ========== Page 9: Risques (Opérationnel & Financier) ========== -->
+                        <page string="9. Risques (Opérationnel &amp; Financier)" name="page_risques_operationnel">
+                            <separator string="4. Facteurs de risques généraux (Opérationnel &amp; Financier)"/>
+                            <group>
+                                <field name="risk_fraud" widget="radio"/>
+                                <field name="risk_complexity" widget="radio"/>
+                                <field name="risk_pressure_results" widget="radio"/>
+                                <field name="risk_unusual_policies" widget="radio"/>
+                                <field name="risk_competence" widget="radio"/>
+                            </group>
+                        </page>
+
+                        <!-- ========== Page 10: Risques (Légal & Continuité) ========== -->
+                        <page string="10. Risques (Légal &amp; Continuité)" name="page_risques_legal">
+                            <separator string="4. Facteurs de risques généraux (Légal &amp; Continuité)"/>
+                            <group>
+                                <field name="risk_tax_issues" widget="radio"/>
+                                <field name="risk_non_compliance" widget="radio"/>
+                                <field name="risk_related_parties" widget="radio"/>
+                                <field name="risk_going_concern" widget="radio"/>
+                                <field name="risk_sector_economic" widget="radio"/>
+                                <field name="observation_going_concern"/>
+                            </group>
+                        </page>
+
+                        <!-- ========== Page 11: LBC/FT ========== -->
+                        <page string="11. LBC/FT" name="page_lbc_ft">
+                            <separator string="5. Lutte contre le blanchiment et financement du terrorisme"/>
+                            <group>
+                                <field name="lbc_ft_risk_general" widget="radio"/>
+                            </group>
+                            <group string="Identification de l'entité">
+                                <field name="lbc_ft_date_entretien"/>
+                                <field name="lbc_ft_representant_name"/>
+                                <field name="lbc_ft_documents_ok" widget="radio"/>
+                            </group>
+                            <group string="Appréciation du risque de blanchiment et/ou de financement du terrorisme">
+                                <field name="lbc_ft_appreciation_activite" widget="radio"/>
+                                <field name="lbc_ft_appreciation_sectoriel" widget="radio"/>
+                                <field name="lbc_ft_appreciation_localisation" widget="radio"/>
+                                <field name="lbc_ft_appreciation_actionnariat" widget="radio"/>
+                                <field name="lbc_ft_appreciation_implication" widget="radio"/>
+                            </group>
+                        </page>
+
+                        <!-- ========== Page 12: Honoraires ========== -->
+                        <page string="12. Honoraires" name="page_honoraires">
+                            <separator string="6. Honoraires"/>
+                            <group string="Budget d'honoraires envisagé (Comptes annuels)">
+                                <field name="budget_annual_hours"/>
+                                <field name="budget_annual_fcfa"/>
+                            </group>
+                            <group>
+                                <field name="is_fee_tender" widget="radio"/>
+                                <field name="is_fee_gt_10_percent_cabinet" widget="radio"/>
+                                <field name="is_fee_gt_25_percent_signataire" widget="radio"/>
+                                <field name="fee_safeguards_description"
+                                       invisible="is_fee_gt_10_percent_cabinet != 'oui' and is_fee_gt_25_percent_signataire != 'oui'"/>
+                            </group>
+                        </page>
+
+                        <!-- ========== Page 13: Équipe & Compétence ========== -->
+                        <page string="13. Équipe &amp; Compétence" name="page_equipe">
+                            <separator string="7. Équipe d'audit proposée"/>
+                            <group>
+                                <field name="associe_signataire_id"/>
+                                <field name="senior_manager_id"/>
+                            </group>
+                            <separator string="8. Compétence"/>
+                            <group>
+                                <field name="competence_ok" widget="radio"/>
+                            </group>
+                        </page>
+
+                        <!-- ========== Page 14: Indépendance, Conflits d'intérêt, Impartialité ========== -->
+                        <page string="14. Indépendance" name="page_independance">
+                            <separator string="13. Indépendance, conflits d'intérêt, impartialité"/>
+                            <group>
+                                <field name="indep_has_breach" widget="radio"/>
+                                <field name="indep_auto_revision" widget="radio"/>
+                                <field name="indep_family_links" widget="radio"/>
+                                <field name="indep_financial_links" widget="radio"/>
+                                <field name="indep_incompatibility" widget="radio"/>
+                            </group>
+                        </page>
+
+                        <!-- ========== Page 15: Décision Finale & Approbation ========== -->
+                        <page string="15. Décision Finale &amp; Approbation" name="page_decision">
+                            <separator string="Décision finale"/>
+                            <group>
+                                <group>
+                                    <field name="decision_finale" widget="radio" required="1"/>
+                                    <field name="vigilance_level" widget="radio" required="1"/>
+                                </group>
+                            </group>
+                            <separator string="13. Approbation (Signature)"/>
+                            <group>
+                                <field name="associe_signataire_id" readonly="1"/>
+                                <field name="signature_image"
+                                       widget="signature"
+                                       options="{'full_name': 'associe_signataire_id'}"
+                                       class="oe_signature_form"/>
+                            </group>
+                            <div class="alert alert-info" role="alert">
+                                <strong>Note:</strong> La signature de l'associé signataire est obligatoire pour valider la décision.
+                            </div>
+                        </page>
+
+                    </notebook>
+                </sheet>
+                <!-- Chatter (Suivi et Communication) -->
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" widget="mail_followers"/>
+                    <field name="activity_ids" widget="mail_activity"/>
+                    <field name="message_ids" widget="mail_thread"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Menu pour accéder aux questionnaires -->
+    <menuitem id="menu_sabs_questionnaire_root"
+              name="Questionnaires SABS"
+              sequence="100"/>
+
+    <menuitem id="menu_sabs_questionnaire"
+              name="Questionnaires d'Acceptation"
+              parent="menu_sabs_questionnaire_root"
+              action="sabs_questionnaire_action"
+              sequence="10"/>
+</odoo>
