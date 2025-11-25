@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Séquence pour la numérotation automatique des questionnaires -->
+        <record id="sequence_sabs_questionnaire" model="ir.sequence">
+            <field name="name">Séquence Questionnaire SABS</field>
+            <field name="code">sabs.questionnaire</field>
+            <field name="prefix">SABS-</field>
+            <field name="padding">4</field>
+            <field name="number_increment">1</field>
+            <field name="number_next">1</field>
+            <field name="implementation">standard</field>
+        </record>
+    </data>
+</odoo>
