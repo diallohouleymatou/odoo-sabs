@@ -1,0 +1,31 @@
+services:
+  db:
+    image: postgres:latest
+    environment:
+      - POSTGRES_DB=postgres
+      - POSTGRES_USER=odoo
+      - POSTGRES_PASSWORD=odoo
+    ports:
+      - "5433:5432"
+    # persist Postgres data across restarts
+    volumes:
+      - db-data:/var/lib/postgresql/data
+  odoo:
+    image: odoo:18.0
+    depends_on:
+      - db
+    ports:
+      - "8069:8069"
+    environment:
+      - HOST=db
+      - USER=odoo
+      - PASSWORD=odoo
+    volumes:
+      - odoo-data:/var/lib/odoo
+      # - ./Test:/mnt/extra-addons/Test
+      - ./:/mnt/extra-addons/
+    user: root
+    command: --addons-path=/mnt/extra-addons/,/usr/lib/python3/dist-packages/odoo/addons
+volumes:
+  odoo-data:
+  db-data:
