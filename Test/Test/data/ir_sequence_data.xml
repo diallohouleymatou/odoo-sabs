@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data noupdate="1">
+    <!-- Séquence courte utilisée pour la partie numérique de la référence personnalisée -->
+    <record id="seq_sale_order_ref" model="ir.sequence">
+      <field name="name">Sale Order Reference (custom)</field>
+      <field name="code">sale.order.ref</field>
+      <field name="padding">4</field>
+      <field name="number_next">1</field>
+    </record>
+  </data>
+</odoo>
