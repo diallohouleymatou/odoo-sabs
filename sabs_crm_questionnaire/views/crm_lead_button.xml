@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Héritage de la vue formulaire CRM Lead pour ajouter le bouton Questionnaire -->
+    <record id="view_crm_lead_form_inherit_questionnaire" model="ir.ui.view">
+        <field name="name">crm.lead.form.inherit.questionnaire</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="arch" type="xml">
+            <!-- Ajout du bouton dans la button_box -->
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_open_questionnaire"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-check-square-o">
+                    <div class="o_field_widget o_stat_info">
+                        <span class="o_stat_value">
+                            <field name="questionnaire_count"/>
+                        </span>
+                        <span class="o_stat_text">Questionnaire(s)</span>
+                    </div>
+                </button>
+            </xpath>
+        </field>
+    </record>
+</odoo>
