@@ -40,6 +40,20 @@
         </field>
     </record>
 
+    <!-- Vue Tree pour Données Financières -->
+    <record id="sabs_questionnaire_financial_data_view_tree" model="ir.ui.view">
+        <field name="name">sabs.questionnaire.financial.data.tree</field>
+        <field name="model">sabs.questionnaire.financial.data</field>
+        <field name="arch" type="xml">
+            <tree string="Données Financières" editable="bottom">
+                <field name="report_type"/>
+                <field name="total_bilan"/>
+                <field name="chiffre_affaires"/>
+                <field name="resultat"/>
+            </tree>
+        </field>
+    </record>
+
     <!-- Vue Tree (Liste) -->
     <record id="sabs_questionnaire_view_tree" model="ir.ui.view">
         <field name="name">sabs.questionnaire.view.tree</field>
@@ -218,14 +232,7 @@
                     <!-- SECTION 4: Données Financières -->
                     <!-- ====================================================================== -->
                     <separator string="4. DONNÉES FINANCIÈRES" style="font-weight: bold; font-size: 14pt; background-color: #ffebcd; padding: 5px; margin-top: 20px;"/>
-                    <field name="financial_data_ids">
-                        <tree string="Données Financières" editable="bottom">
-                            <field name="report_type"/>
-                            <field name="total_bilan"/>
-                            <field name="chiffre_affaires"/>
-                            <field name="resultat"/>
-                        </tree>
-                    </field>
+                    <field name="financial_data_ids"/>
 
                     <!-- ====================================================================== -->
                     <!-- SECTION 5: Informations Commissariat aux Comptes -->
