@@ -161,10 +161,13 @@
                         <div class="section-header">2. Informations relatives au commissariat aux comptes</div>
                         <div class="question-group">
                             <p><span class="info-label">L'entité a-t-elle un commissaire aux comptes ?</span> <t t-esc="doc.has_statutory_auditor or 'N/A'"/></p>
-                            <p><span class="info-label">S'agit-il d'un premier mandat ?</span> <t t-esc="doc.is_first_mandate or 'N/A'"/></p>
-                            <p t-if="doc.is_first_mandate == 'non'"><span class="info-label">Nom du CAC précédent:</span> <t t-esc="doc.cac_previous_name or 'N/A'"/></p>
-                            <p><span class="info-label">Co-commissaire aux comptes ?</span> <t t-esc="doc.has_coca or 'N/A'"/></p>
-                            <p t-if="doc.has_coca == 'oui'"><span class="info-label">Nom du co-CAC:</span> <t t-esc="doc.coca_name or 'N/A'"/></p>
+                            <p><span class="info-label">Nom du commissaire aux comptes en fonction:</span> <t t-esc="doc.cac_name or 'N/A'"/></p>
+                            <p><span class="info-label">La société est-elle dotée de plusieurs commissaires aux comptes ?</span> <t t-esc="doc.has_coca or 'N/A'"/></p>
+                            <div t-if="doc.has_coca == 'oui'" style="margin-left: 20px;">
+                                <p><span class="info-label">• En application d'une obligation légale ?</span> <t t-esc="doc.coca_legal_obligation or 'N/A'"/></p>
+                                <p><span class="info-label">• Sur une base volontaire ?</span> <t t-esc="doc.coca_voluntary or 'N/A'"/></p>
+                                <p><span class="info-label">Nom du co-commissaire aux comptes en fonction:</span> <t t-esc="doc.coca_name or 'N/A'"/></p>
+                            </div>
                         </div>
 
                         <!-- Section 4: Données Financières -->

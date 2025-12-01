@@ -240,11 +240,16 @@
                     <separator string="5. INFORMATIONS COMMISSARIAT AUX COMPTES" style="font-weight: bold; font-size: 14pt; background-color: #ffebcd; padding: 5px; margin-top: 20px;"/>
                     <separator string="2. Informations relatives au commissariat aux comptes"/>
                     <group>
-                        <field name="has_statutory_auditor" widget="radio"/>
-                        <field name="is_first_mandate" widget="radio"/>
-                        <field name="cac_previous_name" invisible="is_first_mandate == 'oui'"/>
-                        <field name="has_coca" widget="radio"/>
-                        <field name="coca_name" invisible="has_coca == 'non'"/>
+                        <group>
+                            <field name="has_statutory_auditor" widget="radio"/>
+                            <field name="cac_name" placeholder="Saisir le nom du CAC ou indiquer qu'il s'agit d'un premier mandat"/>
+                        </group>
+                        <group>
+                            <field name="has_coca" widget="radio"/>
+                            <field name="coca_legal_obligation" widget="radio" invisible="has_coca != 'oui'"/>
+                            <field name="coca_voluntary" widget="radio" invisible="has_coca != 'oui'"/>
+                            <field name="coca_name" placeholder="Non applicable si pas de co-commissaire" invisible="has_coca != 'oui'"/>
+                        </group>
                     </group>
 
                     <!-- ====================================================================== -->
@@ -270,10 +275,6 @@
                     <!-- ====================================================================== -->
                     <separator string="7. FACTEURS DE RISQUES GÉNÉRAUX - INTÉGRITÉ &amp; GOUVERNANCE" style="font-weight: bold; font-size: 14pt; background-color: #ffebcd; padding: 5px; margin-top: 20px;"/>
                     <separator string="4. Facteurs de risques généraux (Intégrité &amp; Gouvernance)"/>
-                    <p class="text-muted">
-                        Coter le risque: Pas de risque (Faible) / Un peu sup. à la moyenne (Normal) /
-                        Assez sup. à la moyenne (Moyen Sup) / Risque Élevé (Élevé)
-                    </p>
                     <group>
                         <field name="risk_integrity" widget="radio"/>
                         <field name="risk_illegal_acts" widget="radio"/>
@@ -313,10 +314,36 @@
                     <group>
                         <field name="risk_tax_issues" widget="radio"/>
                         <field name="risk_non_compliance" widget="radio"/>
+                        <field name="risk_compliance_investigations" widget="radio"/>
                         <field name="risk_related_parties" widget="radio"/>
                         <field name="risk_going_concern" widget="radio"/>
                         <field name="risk_sector_economic" widget="radio"/>
-                        <field name="observation_going_concern"/>
+                        <field name="risk_going_concern_elements" widget="radio"/>
+                        <field name="risk_market_authority" widget="radio"/>
+                        <field name="risk_shareholder_conflicts" widget="radio"/>
+                    </group>
+
+                    <!-- ====================================================================== -->
+                    <!-- SECTION: Commissariat aux comptes -->
+                    <!-- ====================================================================== -->
+                    <separator string="COMMISSARIAT AUX COMPTES" style="font-weight: bold; font-size: 14pt; background-color: #ffebcd; padding: 5px; margin-top: 20px;"/>
+                    <group>
+                        <field name="cac_previous_non_renewal_reason" widget="radio"/>
+                        <field name="cac_previous_reports_reserves" widget="radio"/>
+                        <field name="cac_pressure_fees" widget="radio"/>
+                        <field name="cac_pressure_deadlines" widget="radio"/>
+                    </group>
+                    <separator string="Co-commissariat aux comptes"/>
+                    <group>
+                        <field name="cac_co_commissariat" widget="radio"/>
+                    </group>
+                    <separator string="Autres professionnels"/>
+                    <group>
+                        <field name="cac_other_refusals" widget="radio"/>
+                        <field name="cac_frequent_changes" widget="radio"/>
+                    </group>
+                    <group>
+                        <field name="cac_observations" placeholder="Observations"/>
                     </group>
 
                     <!-- ====================================================================== -->
@@ -326,18 +353,7 @@
                     <separator string="5. Lutte contre le blanchiment et financement du terrorisme"/>
                     <group>
                         <field name="lbc_ft_risk_general" widget="radio"/>
-                    </group>
-                    <group string="Identification de l'entité">
-                        <field name="lbc_ft_date_entretien"/>
-                        <field name="lbc_ft_representant_name"/>
-                        <field name="lbc_ft_documents_ok" widget="radio"/>
-                    </group>
-                    <group string="Appréciation du risque de blanchiment et/ou de financement du terrorisme">
-                        <field name="lbc_ft_appreciation_activite" widget="radio"/>
-                        <field name="lbc_ft_appreciation_sectoriel" widget="radio"/>
-                        <field name="lbc_ft_appreciation_localisation" widget="radio"/>
-                        <field name="lbc_ft_appreciation_actionnariat" widget="radio"/>
-                        <field name="lbc_ft_appreciation_implication" widget="radio"/>
+                        <field name="lbc_ft_beneficiaire_identification" widget="radio" invisible="lbc_ft_risk_general != 'oui'"/>
                     </group>
 
                     <!-- ====================================================================== -->

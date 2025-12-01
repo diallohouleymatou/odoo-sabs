@@ -160,16 +160,26 @@ class SabsQuestionnaire(models.Model):
         [('oui', 'Oui'), ('non', 'Non')],
         string="L'entité a-t-elle un commissaire aux comptes ?"
     )
-    is_first_mandate = fields.Selection(
-        [('oui', 'Oui'), ('non', 'Non')],
-        string="S'agit-il d'un premier mandat ?"
+    cac_name = fields.Char(
+        string='Nom du commissaire aux comptes en fonction',
+        help="Saisir le nom ou indiquer: L'entité n'avait pas de commissaire de compte. Il s'agit d'un premier mandat"
     )
-    cac_previous_name = fields.Char(string='Nom du CAC précédent')
     has_coca = fields.Selection(
         [('oui', 'Oui'), ('non', 'Non')],
         string='La société est-elle dotée de plusieurs commissaires aux comptes ?'
     )
-    coca_name = fields.Char(string='Nom du co-commissaire aux comptes')
+    coca_legal_obligation = fields.Selection(
+        [('oui', 'Oui'), ('non', 'Non')],
+        string='En application d\'une obligation légale ?'
+    )
+    coca_voluntary = fields.Selection(
+        [('oui', 'Oui'), ('non', 'Non')],
+        string='Sur une base volontaire ?'
+    )
+    coca_name = fields.Char(
+        string='Nom du co-commissaire aux comptes en fonction',
+        help="Indiquer 'Non applicable' si pas de co-commissaire"
+    )
 
     # ========== 3. Recherche d'informations sur les dirigeants et actionnaires ==========
     check_dirigeants = fields.Boolean(
@@ -194,130 +204,197 @@ class SabsQuestionnaire(models.Model):
     # ========== 4. Facteurs de risques généraux ==========
     # Intégrité & Gouvernance
     risk_integrity = fields.Selection(
-        [('faible', 'Faible'), ('normal', 'Normal'),
-         ('moyen_sup', 'Moyen Sup'), ('eleve', 'Élevé')],
-        string='Intégrité et réputation des principaux actionnaires/dirigeants ?'
+        [('pas_de_risque', 'Pas de risque particulier'), 
+         ('un_peu_sup', 'Risque un peu supérieur à la moyenne'),
+         ('assez_sup', 'Risque assez supérieur à la moyenne'), 
+         ('eleve', 'Risque élevé')],
+        string="a. L'intégrité et la réputation des principaux actionnaires, des dirigeants, des parties liées ainsi que des personnes constituant le gouvernement d'entreprise ?"
     )
     risk_illegal_acts = fields.Selection(
-        [('faible', 'Faible'), ('normal', 'Normal'),
-         ('moyen_sup', 'Moyen Sup'), ('eleve', 'Élevé')],
-        string='Implication dans des actes illégaux ou activités criminelles ?'
+        [('pas_de_risque', 'Pas de risque particulier'), 
+         ('un_peu_sup', 'Risque un peu supérieur à la moyenne'),
+         ('assez_sup', 'Risque assez supérieur à la moyenne'), 
+         ('eleve', 'Risque élevé')],
+        string="b. L'implication des principaux actionnaires, des dirigeants et des personnes constituant le gouvernement d'entreprise dans des actes illégaux ou des activités criminelles ?"
     )
     risk_governance_attitude = fields.Selection(
-        [('faible', 'Faible'), ('normal', 'Normal'),
-         ('moyen_sup', 'Moyen Sup'), ('eleve', 'Élevé')],
-        string='Attitude en matière de gouvernance ?'
+        [('pas_de_risque', 'Pas de risque particulier'), 
+         ('un_peu_sup', 'Risque un peu supérieur à la moyenne'),
+         ('assez_sup', 'Risque assez supérieur à la moyenne'), 
+         ('eleve', 'Risque élevé')],
+        string="c. L'attitude des principaux actionnaires, des dirigeants et des personnes constituant le gouvernement d'entreprise en matière de gouvernance ?"
     )
 
     # Environnement de Contrôle
     risk_control_env = fields.Selection(
-        [('faible', 'Faible'), ('normal', 'Normal'),
-         ('moyen_sup', 'Moyen Sup'), ('eleve', 'Élevé')],
-        string='Environnement de contrôle ?'
+        [('pas_de_risque', 'Pas de risque particulier'), 
+         ('un_peu_sup', 'Risque un peu supérieur à la moyenne'),
+         ('assez_sup', 'Risque assez supérieur à la moyenne'), 
+         ('eleve', 'Risque élevé')],
+        string="d. L'environnement de contrôle (comportement des membres des organes de direction, d'administration et de surveillance, leur degré de sensibilité et leurs actions en matière de contrôle interne) ?"
     )
     risk_identify_risks = fields.Selection(
-        [('faible', 'Faible'), ('normal', 'Normal'),
-         ('moyen_sup', 'Moyen Sup'), ('eleve', 'Élevé')],
-        string='Qualité des moyens pour identifier les risques ?'
+        [('pas_de_risque', 'Pas de risque particulier'), 
+         ('un_peu_sup', 'Risque un peu supérieur à la moyenne'),
+         ('assez_sup', 'Risque assez supérieur à la moyenne'), 
+         ('eleve', 'Risque élevé')],
+        string="e. La qualité des moyens mis en place pour identifier les risques liés à l'activité de l'entité et leur incidence sur les comptes ?"
     )
     risk_internal_control_quality = fields.Selection(
-        [('faible', 'Faible'), ('normal', 'Normal'),
-         ('moyen_sup', 'Moyen Sup'), ('eleve', 'Élevé')],
-        string='Qualité des procédures de contrôle interne ?'
+        [('pas_de_risque', 'Pas de risque particulier'), 
+         ('un_peu_sup', 'Risque un peu supérieur à la moyenne'),
+         ('assez_sup', 'Risque assez supérieur à la moyenne'), 
+         ('eleve', 'Risque élevé')],
+        string='f. La qualité des procédures de contrôle interne ?'
     )
     risk_si_quality = fields.Selection(
-        [('faible', 'Faible'), ('normal', 'Normal'),
-         ('moyen_sup', 'Moyen Sup'), ('eleve', 'Élevé')],
-        string="Qualité du système d'information (élaboration de l'info financière) ?"
+        [('pas_de_risque', 'Pas de risque particulier'), 
+         ('un_peu_sup', 'Risque un peu supérieur à la moyenne'),
+         ('assez_sup', 'Risque assez supérieur à la moyenne'), 
+         ('eleve', 'Risque élevé')],
+        string="g. La qualité du système d'information relatif à l'élaboration de l'information financière ?"
     )
 
     # Opérationnel & Financier
     risk_fraud = fields.Selection(
-        [('faible', 'Faible'), ('normal', 'Normal'),
-         ('moyen_sup', 'Moyen Sup'), ('eleve', 'Élevé')],
-        string='Possibilité de survenance de fraudes ?'
+        [('pas_de_risque', 'Pas de risque particulier'), 
+         ('un_peu_sup', 'Risque un peu supérieur à la moyenne'),
+         ('assez_sup', 'Risque assez supérieur à la moyenne'), 
+         ('eleve', 'Risque élevé')],
+        string='h. La possibilité de survenance de fraudes ?'
     )
     risk_complexity = fields.Selection(
-        [('faible', 'Faible'), ('normal', 'Normal'),
-         ('moyen_sup', 'Moyen Sup'), ('eleve', 'Élevé')],
-        string="Complexité des sujets comptables et de l'information financière publiée ?"
+        [('pas_de_risque', 'Pas de risque particulier'), 
+         ('un_peu_sup', 'Risque un peu supérieur à la moyenne'),
+         ('assez_sup', 'Risque assez supérieur à la moyenne'), 
+         ('eleve', 'Risque élevé')],
+        string="i. La complexité des sujets comptables et de l'information financière publiée ?"
     )
     risk_pressure_results = fields.Selection(
-        [('faible', 'Faible'), ('normal', 'Normal'),
-         ('moyen_sup', 'Moyen Sup'), ('eleve', 'Élevé')],
-        string="Incitation des dirigeants à l'atteinte de résultats (pression) ?"
+        [('pas_de_risque', 'Pas de risque particulier'), 
+         ('un_peu_sup', 'Risque un peu supérieur à la moyenne'),
+         ('assez_sup', 'Risque assez supérieur à la moyenne'), 
+         ('eleve', 'Risque élevé')],
+        string='j. L\'incitation des dirigeants à l\'atteinte de résultats (« pression sur les résultats ») ?'
     )
     risk_unusual_policies = fields.Selection(
-        [('faible', 'Faible'), ('normal', 'Normal'),
-         ('moyen_sup', 'Moyen Sup'), ('eleve', 'Élevé')],
-        string='Politiques comptables inhabituelles, agressives ou controversées ?'
+        [('pas_de_risque', 'Pas de risque particulier'), 
+         ('un_peu_sup', 'Risque un peu supérieur à la moyenne'),
+         ('assez_sup', 'Risque assez supérieur à la moyenne'), 
+         ('eleve', 'Risque élevé')],
+        string='k. Des politiques comptables inhabituelles, agressives ou controversées ?'
     )
     risk_competence = fields.Selection(
-        [('faible', 'Faible'), ('normal', 'Normal'),
-         ('moyen_sup', 'Moyen Sup'), ('eleve', 'Élevé')],
-        string='Compétence de la direction et du personnel en matière comptable et financière ?'
+        [('pas_de_risque', 'Pas de risque particulier'), 
+         ('un_peu_sup', 'Risque un peu supérieur à la moyenne'),
+         ('assez_sup', 'Risque assez supérieur à la moyenne'), 
+         ('eleve', 'Risque élevé')],
+        string='l. La compétence de la direction et du personnel en matière comptable et financière ?'
     )
 
     # Légal & Continuité
     risk_tax_issues = fields.Selection(
-        [('faible', 'Faible'), ('normal', 'Normal'),
-         ('moyen_sup', 'Moyen Sup'), ('eleve', 'Élevé')],
-        string='Des sujets fiscaux ?'
+        [('pas_de_risque', 'Pas de risque particulier'), 
+         ('un_peu_sup', 'Risque un peu supérieur à la moyenne'),
+         ('assez_sup', 'Risque assez supérieur à la moyenne'), 
+         ('eleve', 'Risque élevé')],
+        string='m. Des sujets fiscaux ?'
     )
     risk_non_compliance = fields.Selection(
-        [('faible', 'Faible'), ('normal', 'Normal'),
-         ('moyen_sup', 'Moyen Sup'), ('eleve', 'Élevé')],
-        string='Le non-respect des textes légaux ou réglementaires ?'
+        [('pas_de_risque', 'Pas de risque particulier'), 
+         ('un_peu_sup', 'Risque un peu supérieur à la moyenne'),
+         ('assez_sup', 'Risque assez supérieur à la moyenne'), 
+         ('eleve', 'Risque élevé')],
+        string='n. Le non-respect des textes légaux ou réglementaires ?'
+    )
+    risk_compliance_investigations = fields.Selection(
+        [('pas_de_risque', 'Pas de risque particulier'), 
+         ('un_peu_sup', 'Risque un peu supérieur à la moyenne'),
+         ('assez_sup', 'Risque assez supérieur à la moyenne'), 
+         ('eleve', 'Risque élevé')],
+        string='o. Des enquêtes sur le respect de la règlementation ?'
     )
     risk_related_parties = fields.Selection(
-        [('faible', 'Faible'), ('normal', 'Normal'),
-         ('moyen_sup', 'Moyen Sup'), ('eleve', 'Élevé')],
-        string='Les parties liées résultant de l\'existence de transactions significatives ?'
+        [('pas_de_risque', 'Pas de risque particulier'), 
+         ('un_peu_sup', 'Risque un peu supérieur à la moyenne'),
+         ('assez_sup', 'Risque assez supérieur à la moyenne'), 
+         ('eleve', 'Risque élevé')],
+        string="p. Les parties liées résultant de l'existence de transactions significatives avec celles-ci ?"
     )
     risk_going_concern = fields.Selection(
-        [('faible', 'Faible'), ('normal', 'Normal'),
-         ('moyen_sup', 'Moyen Sup'), ('eleve', 'Élevé')],
-        string="La continuité d'exploitation ?"
+        [('pas_de_risque', 'Pas de risque particulier'), 
+         ('un_peu_sup', 'Risque un peu supérieur à la moyenne'),
+         ('assez_sup', 'Risque assez supérieur à la moyenne'), 
+         ('eleve', 'Risque élevé')],
+        string="q. La continuité d'exploitation ?"
     )
     risk_sector_economic = fields.Selection(
-        [('faible', 'Faible'), ('normal', 'Normal'),
-         ('moyen_sup', 'Moyen Sup'), ('eleve', 'Élevé')],
+        [('pas_de_risque', 'Pas de risque particulier'), 
+         ('un_peu_sup', 'Risque un peu supérieur à la moyenne'),
+         ('assez_sup', 'Risque assez supérieur à la moyenne'), 
+         ('eleve', 'Risque élevé')],
         string="La situation économique du secteur d'activité est-elle un facteur de risque ?"
     )
-    observation_going_concern = fields.Text(
-        string="Observations continuité d'exploitation"
+    risk_going_concern_elements = fields.Selection(
+        [('oui', 'Oui'), ('non', 'Non')],
+        string="Avons-nous identifié des éléments indiquant que la continuité de l'exploitation de l'entité risque d'être compromise dans un avenir prévisible ?"
+    )
+    risk_market_authority = fields.Selection(
+        [('pas_de_risque', 'Pas de risque particulier'), 
+         ('un_peu_sup', 'Risque un peu supérieur à la moyenne'),
+         ('assez_sup', 'Risque assez supérieur à la moyenne'), 
+         ('eleve', 'Risque élevé')],
+        string="r. Les relations de l'entité avec l'autorité de marché/les autorités de tutelle (par exemple : relations difficiles, existence de sanctions prononcées à l'encontre de l'entité et/ou de ses dirigeants) ?"
+    )
+    risk_shareholder_conflicts = fields.Selection(
+        [('pas_de_risque', 'Pas de risque particulier'), 
+         ('un_peu_sup', 'Risque un peu supérieur à la moyenne'),
+         ('assez_sup', 'Risque assez supérieur à la moyenne'), 
+         ('eleve', 'Risque élevé')],
+        string="s. L'existence de conflits entre les actionnaires et/ou les dirigeants ?"
+    )
+
+    # ========== Commissariat aux comptes (suite section risques) ==========
+    cac_previous_non_renewal_reason = fields.Selection(
+        [('oui', 'Oui'), ('non', 'Non'), ('premier_mandat', 'Il s\'agit d\'un premier mandat de commissariat aux comptes')],
+        string="Le commissaire aux comptes précédent nous a-t-il informés, que le non-renouvellement de son mandat était motivé par une volonté de l'entité de contourner les obligations légales de nature à faire obstacle à l'acceptation du mandat ?"
+    )
+    cac_previous_reports_reserves = fields.Selection(
+        [('oui', 'Oui'), ('non', 'Non'), ('non_applicable', 'Non applicable')],
+        string="Les rapports sur les comptes annuels et consolidés (le cas échéant) des trois derniers exercices présentent-ils des réserves ou refus de certifier ?"
+    )
+    cac_pressure_fees = fields.Selection(
+        [('oui', 'Oui'), ('non', 'Non'), ('premiere_intervention', 'Il s\'agit de notre première intervention')],
+        string="Les dirigeants mettent-ils sur le commissaire aux comptes une pression excessive sur les honoraires ?"
+    )
+    cac_pressure_deadlines = fields.Selection(
+        [('oui', 'Oui'), ('non', 'Non'), ('premiere_intervention', 'Il s\'agit de notre première intervention')],
+        string="Les dirigeants mettent-ils sur le commissaire aux comptes une pression excessive en termes de délais pour la délivrance des rapports ?"
+    )
+    cac_co_commissariat = fields.Selection(
+        [('oui', 'Oui'), ('non', 'Non'), ('non_applicable', 'Non applicable')],
+        string="Sommes-nous en co-commissariat aux comptes ?"
+    )
+    cac_other_refusals = fields.Selection(
+        [('oui', 'Oui'), ('non', 'Non')],
+        string="Avons-nous connaissance du refus d'autres cabinets de rendre des services professionnels à l'entité ?"
+    )
+    cac_frequent_changes = fields.Selection(
+        [('oui', 'Oui'), ('non', 'Non')],
+        string="Au cours des 5 dernières années, l'entité a-t-elle fréquemment changé ses conseils ?"
+    )
+    cac_observations = fields.Text(
+        string="Observations"
     )
 
     # ========== 5. LBC/FT ==========
     lbc_ft_risk_general = fields.Selection(
         [('oui', 'Oui'), ('non', 'Non')],
-        string='Nos recherches ont-elles mis en exergue des risques LBC/FT ?'
+        string="Nos recherches d'informations ont-elles mis en exergue des risques concernant le blanchiment et le financement du terrorisme ?"
     )
-    lbc_ft_date_entretien = fields.Date(string="Date d'entretien avec le représentant")
-    lbc_ft_representant_name = fields.Char(string="Nom du représentant de l'entité")
-    lbc_ft_documents_ok = fields.Selection(
-        [('oui', 'Oui'), ('non', 'Non')],
-        string='Documents légaux (moins de 3 mois) obtenus ?'
-    )
-    lbc_ft_appreciation_activite = fields.Selection(
-        [('faible', 'Faible'), ('normal', 'Normal'), ('eleve', 'Élevé')],
-        string="Appréciation du risque LBC/FT (Activité)"
-    )
-    lbc_ft_appreciation_sectoriel = fields.Selection(
-        [('faible', 'Faible'), ('normal', 'Normal'), ('eleve', 'Élevé')],
-        string='... par rapport au risque sectoriel de fraude fiscale ?'
-    )
-    lbc_ft_appreciation_localisation = fields.Selection(
-        [('faible', 'Faible'), ('normal', 'Normal'), ('eleve', 'Élevé')],
-        string="... par rapport à la localisation de l'activité ?"
-    )
-    lbc_ft_appreciation_actionnariat = fields.Selection(
-        [('faible', 'Faible'), ('normal', 'Normal'), ('eleve', 'Élevé')],
-        string="... par rapport à la composition de l'actionnariat ?"
-    )
-    lbc_ft_appreciation_implication = fields.Selection(
-        [('faible', 'Faible'), ('normal', 'Normal'), ('eleve', 'Élevé')],
-        string="... par rapport à l'implication des principaux actionnaires/dirigeants ?"
+    lbc_ft_beneficiaire_identification = fields.Selection(
+        [('oui', 'Oui'), ('non', 'Non'), ('non_applicable', 'Non applicable')],
+        string="En cas de réponse positive à la question précédente, procéder à l'identification de l'entité et du (des) bénéficiaire(s) effectif(s) et répondre aux questions sur l'identification de l'entité et du (des) bénéficiaire(s) effectif(s)."
     )
 
     # ========== 6. Honoraires ==========
