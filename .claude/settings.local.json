@@ -1,16 +1,13 @@
 {
   "permissions": {
     "allow": [
-      "Bash(mkdir:*)",
-      "Bash(find:*)",
-      "Bash(tree:*)",
-      "Bash(docker-compose down:*)",
-      "Bash(docker compose:*)",
+      "Bash(docker-compose logs:*)",
+      "Bash(docker ps:*)",
+      "Bash(docker logs:*)",
       "Bash(python3:*)",
-      "Bash(for f in models/*.py)",
-      "Bash(do python3 -c \"import ast; ast.parse(open(''$f'').read())\")",
-      "Bash(echo:*)",
-      "Bash(done)"
+      "Bash(docker restart:*)",
+      "Bash(docker exec:*)",
+      "Bash(curl:*)"
     ],
     "deny": [],
     "ask": []
