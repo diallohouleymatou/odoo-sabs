@@ -357,6 +357,45 @@
                     </group>
 
                     <!-- ====================================================================== -->
+                    <!-- SECTION: Identification de l'entité -->
+                    <!-- ====================================================================== -->
+                    <separator string="IDENTIFICATION DE L'ENTITÉ" style="font-weight: bold; font-size: 14pt; background-color: #e6f3ff; padding: 5px; margin-top: 20px;"/>
+                    <group>
+                        <group>
+                            <field name="identification_date_entretien"/>
+                            <field name="identification_representant_name"/>
+                        </group>
+                        <group>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="identification_documents_obtained" widget="radio"/>
+                        <field name="identification_documents_comment" placeholder="Commentaire sur les documents..."/>
+                        <field name="identification_commercial_docs" widget="radio"/>
+                        <field name="identification_commercial_docs_detail" placeholder="Statuts et RCCM"/>
+                        <field name="identification_id_dirigeants" widget="radio"/>
+                        <field name="identification_id_dirigeants_comment" placeholder="Commentaire sur les pièces d'identité..."/>
+                        <field name="identification_vigilance_complementaire" placeholder="Mesures de vigilance complémentaires..."/>
+                        <field name="identification_entite_ok" widget="radio"/>
+                        <field name="identification_conclusion" placeholder="Conclusion de l'identification..."/>
+                    </group>
+
+                    <!-- ====================================================================== -->
+                    <!-- SECTION: Appréciation du risque de blanchiment -->
+                    <!-- ====================================================================== -->
+                    <separator string="APPRÉCIATION DU RISQUE DE BLANCHIMENT ET/OU DE FINANCEMENT DU TERRORISME" style="font-weight: bold; font-size: 14pt; background-color: #e6f3ff; padding: 5px; margin-top: 20px;"/>
+                    <p class="text-muted" style="font-style: italic;">
+                        (Pour l'appréciation de ce risque, se référer à la procédure de lutte contre le blanchiment et le financement du terrorisme)
+                    </p>
+                    <group>
+                        <field name="appreciation_risque_activite" widget="radio"/>
+                        <field name="appreciation_risque_sectoriel" widget="radio"/>
+                        <field name="appreciation_risque_localisation" widget="radio"/>
+                        <field name="appreciation_risque_actionnariat" widget="radio"/>
+                        <field name="appreciation_risque_implication" widget="radio"/>
+                    </group>
+
+                    <!-- ====================================================================== -->
                     <!-- SECTION 12: Honoraires -->
                     <!-- ====================================================================== -->
                     <separator string="12. HONORAIRES" style="font-weight: bold; font-size: 14pt; background-color: #ffebcd; padding: 5px; margin-top: 20px;"/>

@@ -397,6 +397,67 @@ class SabsQuestionnaire(models.Model):
         string="En cas de réponse positive à la question précédente, procéder à l'identification de l'entité et du (des) bénéficiaire(s) effectif(s) et répondre aux questions sur l'identification de l'entité et du (des) bénéficiaire(s) effectif(s)."
     )
 
+    # ========== Identification de l'entité ==========
+    identification_date_entretien = fields.Date(
+        string="Date d'entretien avec le représentant de l'entité"
+    )
+    identification_representant_name = fields.Char(
+        string="Nom du représentant de l'entité"
+    )
+    identification_documents_obtained = fields.Selection(
+        [('oui', 'Oui'), ('non', 'Non')],
+        string="Avons-nous obtenu la communication de tout acte ou extrait de registre officiel datant de moins de 3 mois constatant la dénomination, la forme juridique, l'adresse du siège social et l'identité des associés et dirigeants sociaux ?"
+    )
+    identification_documents_comment = fields.Text(
+        string="Commentaire documents"
+    )
+    identification_commercial_docs = fields.Selection(
+        [('oui', 'Oui'), ('non', 'Non')],
+        string="Pour les sociétés commerciales : statuts, RCCM et NINEA."
+    )
+    identification_commercial_docs_detail = fields.Char(
+        string="Précisions documents commerciaux"
+    )
+    identification_id_dirigeants = fields.Selection(
+        [('oui', 'Oui'), ('non', 'Non')],
+        string="Avons-nous obtenu la communication d'un document d'identité officiel (avec photographie) en cours de validité permettant d'identifier les dirigeantes sociales personnes physiques listées dans la partie 1. du présent questionnaire (carte nationale d'identité ou passeport) ?"
+    )
+    identification_id_dirigeants_comment = fields.Text(
+        string="Commentaire pièces d'identité"
+    )
+    identification_vigilance_complementaire = fields.Text(
+        string="Si nous n'avons pas pu rencontrer le représentant de l'entité, quelles mesures de vigilance complémentaires avons-nous mises en œuvre ?"
+    )
+    identification_entite_ok = fields.Selection(
+        [('oui', 'Oui'), ('non', 'Non')],
+        string="Estimons-nous que nous avons pu identifier l'entité ?"
+    )
+    identification_conclusion = fields.Text(
+        string="Conclusion identification"
+    )
+
+    # ========== Appréciation du risque de blanchiment ==========
+    appreciation_risque_activite = fields.Selection(
+        [('faible', 'Faible'), ('normal', 'Normal'), ('eleve', 'Elevé')],
+        string="Quelle est notre appréciation du risque de blanchiment et/ou de financement du terrorisme par rapport à l'activité de l'entité ?"
+    )
+    appreciation_risque_sectoriel = fields.Selection(
+        [('faible', 'Faible'), ('normal', 'Normal'), ('eleve', 'Elevé')],
+        string="Quelle est notre appréciation du risque de blanchiment et/ou de financement du terrorisme par rapport au risque sectoriel de fraude fiscale ?"
+    )
+    appreciation_risque_localisation = fields.Selection(
+        [('faible', 'Faible'), ('normal', 'Normal'), ('eleve', 'Elevé')],
+        string="Quelle est notre appréciation du risque de blanchiment et/ou de financement du terrorisme par rapport à la localisation de l'activité exercée par l'entité ?"
+    )
+    appreciation_risque_actionnariat = fields.Selection(
+        [('faible', 'Faible'), ('normal', 'Normal'), ('eleve', 'Elevé')],
+        string="Quelle est notre appréciation du risque de blanchiment et/ou de financement du terrorisme par rapport à la composition de l'actionnariat (incluant par exemple des trusts), à l'absence de contacts directs avec l'entité, à l'absence de contacts directs avec les dirigeants, à l'incertitude éventuelle sur les bénéficiaires effectifs ?"
+    )
+    appreciation_risque_implication = fields.Selection(
+        [('faible', 'Faible'), ('normal', 'Normal'), ('eleve', 'Elevé')],
+        string="Quelle est notre appréciation du risque de blanchiment et/ou de financement du terrorisme par rapport à l'implication des principaux actionnaires, des dirigeants et des personnes constituant le gouvernement d'entreprise dans des opérations de blanchiment des capitaux ou de financement du terrorisme ?"
+    )
+
     # ========== 6. Honoraires ==========
     budget_annual_hours = fields.Integer(string='Budget Annuel (Heures)')
     budget_annual_fcfa = fields.Float(string='Budget Annuel (FCFA)')
