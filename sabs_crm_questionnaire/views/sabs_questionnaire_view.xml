@@ -45,12 +45,12 @@
         <field name="name">sabs.questionnaire.financial.data.tree</field>
         <field name="model">sabs.questionnaire.financial.data</field>
         <field name="arch" type="xml">
-            <tree string="Données Financières" editable="bottom">
+            <list string="Données Financières" editable="bottom">
                 <field name="report_type"/>
                 <field name="total_bilan"/>
                 <field name="chiffre_affaires"/>
                 <field name="resultat"/>
-            </tree>
+            </list>
         </field>
     </record>
 
