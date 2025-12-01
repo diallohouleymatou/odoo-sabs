@@ -218,27 +218,14 @@
                     <!-- SECTION 4: Données Financières -->
                     <!-- ====================================================================== -->
                     <separator string="4. DONNÉES FINANCIÈRES" style="font-weight: bold; font-size: 14pt; background-color: #ffebcd; padding: 5px; margin-top: 20px;"/>
-                    <separator string="Principales données financières (2023)"/>
-                    <group>
-                        <field name="company_currency_id" invisible="1"/>
-                        <group>
-                            <label for="bilan_2023" string="Total Bilan 2023"/>
-                            <div class="o_row">
-                                <field name="bilan_2023" class="oe_inline"/>
-                                <span class="oe_inline">FCFA</span>
-                            </div>
-                            <label for="ca_2023" string="Chiffre d'affaires 2023"/>
-                            <div class="o_row">
-                                <field name="ca_2023" class="oe_inline"/>
-                                <span class="oe_inline">FCFA</span>
-                            </div>
-                            <label for="resultat_2023" string="Résultat 2023"/>
-                            <div class="o_row">
-                                <field name="resultat_2023" class="oe_inline"/>
-                                <span class="oe_inline">FCFA</span>
-                            </div>
-                        </group>
-                    </group>
+                    <field name="financial_data_ids">
+                        <tree string="Données Financières" editable="bottom">
+                            <field name="report_type"/>
+                            <field name="total_bilan"/>
+                            <field name="chiffre_affaires"/>
+                            <field name="resultat"/>
+                        </tree>
+                    </field>
 
                     <!-- ====================================================================== -->
                     <!-- SECTION 5: Informations Commissariat aux Comptes -->

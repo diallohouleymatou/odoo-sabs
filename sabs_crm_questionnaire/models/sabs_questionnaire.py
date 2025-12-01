@@ -148,9 +148,11 @@ class SabsQuestionnaire(models.Model):
     )
 
     # ========== 4. Données Financières ==========
-    bilan_2023 = fields.Float(string='Total Bilan 2023')
-    ca_2023 = fields.Float(string='Chiffre d\'affaires 2023')
-    resultat_2023 = fields.Float(string='Résultat 2023')
+    financial_data_ids = fields.One2many(
+        'sabs.questionnaire.financial.data',
+        'questionnaire_id',
+        string='Données Financières'
+    )
 
 
     # ========== 2. Informations relatives au commissariat aux comptes ==========
@@ -425,3 +427,28 @@ class SabsQuestionnaire(models.Model):
             self.write({'state': 'validated'})
 
         return True
+
+
+class SabsQuestionnaireFinancialData(models.Model):
+    _name = 'sabs.questionnaire.financial.data'
+    _description = "Données Financières du Questionnaire"
+
+    questionnaire_id = fields.Many2one(
+        'sabs.questionnaire',
+        string='Questionnaire',
+        required=True,
+        ondelete='cascade'
+    )
+    report_type = fields.Char(
+        string='Type de Compte',
+        required=True
+    )
+    total_bilan = fields.Float(
+        string='Total Bilan'
+    )
+    chiffre_affaires = fields.Float(
+        string='Chiffre d\'affaires'
+    )
+    resultat = fields.Float(
+        string='Résultat'
+    )
