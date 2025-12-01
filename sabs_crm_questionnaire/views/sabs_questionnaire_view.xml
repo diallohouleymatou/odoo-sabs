@@ -141,21 +141,31 @@
                     <!-- ====================================================================== -->
                     <separator string="2. TRAVAUX PRÉALABLES" style="font-weight: bold; font-size: 14pt; background-color: #ffebcd; padding: 5px; margin-top: 20px;"/>
                     <group>
-                        <p class="oe_grey" colspan="2">
-                            Les travaux suivants ont été menés pour s'assurer de la faisabilité et de la pertinence de la mission. Ces vérifications sont des prérequis à l'acceptation du mandat.
-                        </p>
-                        <div colspan="2">
-                            <ul style="list-style-type: disc; margin-left: 20px;">
-                                <li>Prise de connaissance générale de l’entreprise, de ses activités et de son environnement.</li>
-                                <li>Consultation des bases de données professionnelles et publiques pertinentes.</li>
-                                <li>Vérification du respect des règles d’indépendance applicables au cabinet et à l'équipe.</li>
-                                <li>Analyse de l'absence de conflits d’intérêts potentiels.</li>
-                                <li>Définition claire de la nature, de l'objectif et de l'étendue de la mission.</li>
-                                <li>Adéquation du montant des honoraires prévus avec les diligences à mettre en œuvre.</li>
-                                <li>Coordination et clarification des rôles en cas d'intervention de confrères ou d'autres experts.</li>
-                                <li>Assurance que le cabinet dispose de la capacité, du temps et des ressources pour offrir le service requis.</li>
-                                <li>(Le cas échéant) Prise de contact et échanges avec le commissaire aux comptes ou l'expert-comptable précédent.</li>
-                                <li>Collecte de renseignements auprès du personnel clé de l'entité et de la direction.</li>
+                        <div>
+                            <p style="margin: 10px 0;">
+                                Préalablement à l'acceptation de tout nouveau mandat de commissariat aux comptes, il convient de passer en revue les critères suivants :
+                            </p>
+                            <ul style="margin-left: 20px;">
+                                <li>Connaissance de l’entreprise afin de déterminer le niveau de risque lié à son activité, à son environnement, à sa situation financière et aux risques divers qu’elle peut receler, à la qualité de son information financière, à l’image qu’elle diffuse, à la réputation de sa direction, de ses actionnaires et partenaires ;</li>
+                                <li>Consultation des bases de données disponibles, les sites internet ou encore le registre du commerce et des sociétés ;</li>
+                                <li>Respect de l’indépendance du commissaire aux comptes ;</li>
+                                <li>Absence de conflits d’intérêt ;</li>
+                                <li>Nature de la mission ;</li>
+                                <li>Montant des honoraires prévus ;</li>
+                                <li>Intervention de confrères (co-commissariat ou filiales de groupe) ;</li>
+                                <li>Capacité à offrir le service sollicité en termes de compétence, d’habilitation et de disponibilité au niveau de l’associé concerné et du cabinet ;</li>
+                                <li>Échanges avec le commissaire aux comptes précédent, l'expert-comptable ou d'autres tiers ayant une relation présente ou passée avec l’entité (sous réserve des dispositions relatives à leur secret professionnel) ;</li>
+                                <li>Renseignements obtenus auprès de son personnel ou auprès de tiers.</li>
+                            </ul>
+                            <p style="margin: 10px 0;">
+                                Article 08 portant sur l’acceptation ou le maintien de relations clients et de missions d’audit de la norme ISA 220 impose au cabinet d’obtenir les informations qu’il considère comme nécessaires dans les circonstances avant d’accepter une mission pour un nouveau client.
+                            </p>
+                            <p style="margin: 10px 0;">
+                                A cet effet, il réunit les informations nécessaires :
+                            </p>
+                            <ul style="margin-left: 20px;">
+                                <li>a) Sur la structure de la personne ou entité dont les comptes seront certifiés, son actionnariat et son domaine d’activité ;</li>
+                                <li>b) Sur son mode de direction et sur la politique de ses dirigeants en matière de contrôle interne et d’information financière.</li>
                             </ul>
                         </div>
                     </group>
