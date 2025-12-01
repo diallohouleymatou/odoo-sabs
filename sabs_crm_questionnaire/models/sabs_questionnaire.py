@@ -16,6 +16,12 @@ class SabsQuestionnaire(models.Model):
         readonly=True,
         default=lambda self: _('Nouveau')
     )
+    state = fields.Selection([
+        ('draft', 'Brouillon'),
+        ('in_review', 'En Révision'),
+        ('validated', 'Validé'),
+        ('refused', 'Refusé'),
+    ], string='Statut', default='draft', tracking=True)
     lead_id = fields.Many2one(
         'crm.lead',
         string='Opportunité CRM',
@@ -38,6 +44,17 @@ class SabsQuestionnaire(models.Model):
         string='Rédacteur',
         default=lambda self: self.env.user
     )
+    redacteur_function = fields.Char(
+        string='Fonction Rédacteur'
+    )
+    redacteur_date = fields.Datetime(
+        string='Date Rédacteur',
+        default=fields.Datetime.now,
+        readonly=True
+    )
+    redacteur_visa = fields.Char(
+        string='Visa Rédacteur'
+    )
     company_currency_id = fields.Many2one(
         'res.currency',
         string='Devise',
@@ -45,18 +62,34 @@ class SabsQuestionnaire(models.Model):
         readonly=True
     )
 
-    # ========== Champ de statut (workflow) ==========
-    state = fields.Selection([
-        ('draft', 'Brouillon'),
-        ('in_review', 'En Revue'),
-        ('to_approve', 'À Approbation Associé'),
-        ('validated', 'Mandat Accepté'),
-        ('refused', 'Mandat Refusé'),
-    ], string='Statut', default='draft', tracking=True)
+    # ========== 0. Traçabilité & Révisions (Champs étendus) ==========
+    verification_user_id = fields.Many2one(
+        'res.users',
+        string='Vérificateur'
+    )
+    verification_function = fields.Char(
+        string='Fonction Vérificateur'
+    )
+    verification_date = fields.Datetime(
+        string='Date Vérification'
+    )
+    verification_visa = fields.Char(
+        string='Visa Vérificateur'
+    )
 
-    # ========== 0. Traçabilité & Révisions ==========
-    verification_name = fields.Char(string='Vérification (Nom)')
-    approbation_name = fields.Char(string='Approbation (Nom)')
+    approbation_user_id = fields.Many2one(
+        'res.users',
+        string='Approbateur'
+    )
+    approbation_function = fields.Char(
+        string='Fonction Approbateur'
+    )
+    approbation_date = fields.Datetime(
+        string='Date Approbation'
+    )
+    approbation_visa = fields.Char(
+        string='Visa Approbateur'
+    )
     revision_ids = fields.One2many(
         'sabs.questionnaire.revision',
         'questionnaire_id',

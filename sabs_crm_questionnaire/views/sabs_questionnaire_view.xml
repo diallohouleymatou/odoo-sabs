@@ -5,6 +5,7 @@
         <field name="name">Questionnaires d'Acceptation</field>
         <field name="res_model">sabs.questionnaire</field>
         <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="sabs_questionnaire_view_tree"/>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 Créer un nouveau questionnaire d'acceptation de mandat
@@ -100,10 +101,23 @@
                     <!-- ====================================================================== -->
                     <separator string="0. TRAÇABILITÉ &amp; RÉVISIONS" style="font-weight: bold; font-size: 14pt; background-color: #ffebcd; padding: 5px;"/>
                     <group>
-                        <group string="Traçabilité (Rédaction, Vérification, Approbation)">
+                        <group string="Rédaction">
                             <field name="redacteur_id" readonly="1"/>
-                            <field name="verification_name"/>
-                            <field name="approbation_name"/>
+                            <field name="redacteur_function" readonly="1"/>
+                            <field name="redacteur_date" readonly="1"/>
+                            <field name="redacteur_visa" readonly="1"/>
+                        </group>
+                        <group string="Vérification">
+                            <field name="verification_user_id"/>
+                            <field name="verification_function"/>
+                            <field name="verification_date"/>
+                            <field name="verification_visa"/>
+                        </group>
+                        <group string="Approbation">
+                            <field name="approbation_user_id"/>
+                            <field name="approbation_function"/>
+                            <field name="approbation_date"/>
+                            <field name="approbation_visa"/>
                         </group>
                     </group>
                     <separator string="Historique des Révisions"/>

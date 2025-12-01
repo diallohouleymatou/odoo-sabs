@@ -1,3 +1,4 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_sabs_questionnaire,sabs_questionnaire_user,model_sabs_questionnaire,base.group_user,1,1,1,0
 access_sabs_actionnariat,sabs_actionnariat_user,model_sabs_actionnariat,base.group_user,1,1,1,1
+access_sabs_questionnaire_revision,sabs_questionnaire_revision_user,model_sabs_questionnaire_revision,base.group_user,1,1,1,1
