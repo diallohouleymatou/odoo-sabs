@@ -409,21 +409,21 @@ class SabsQuestionnaire(models.Model):
         string="Avons-nous obtenu la communication de tout acte ou extrait de registre officiel datant de moins de 3 mois constatant la dénomination, la forme juridique, l'adresse du siège social et l'identité des associés et dirigeants sociaux ?"
     )
     identification_documents_comment = fields.Text(
-        string="Commentaire documents"
+        string="Commentaire"
     )
     identification_commercial_docs = fields.Selection(
         [('oui', 'Oui'), ('non', 'Non')],
         string="Pour les sociétés commerciales : statuts, RCCM et NINEA."
     )
-    identification_commercial_docs_detail = fields.Char(
-        string="Précisions documents commerciaux"
+    identification_commercial_docs_comment = fields.Text(
+        string="Commentaire"
     )
     identification_id_dirigeants = fields.Selection(
         [('oui', 'Oui'), ('non', 'Non')],
         string="Avons-nous obtenu la communication d'un document d'identité officiel (avec photographie) en cours de validité permettant d'identifier les dirigeantes sociales personnes physiques listées dans la partie 1. du présent questionnaire (carte nationale d'identité ou passeport) ?"
     )
     identification_id_dirigeants_comment = fields.Text(
-        string="Commentaire pièces d'identité"
+        string="Commentaire"
     )
     identification_vigilance_complementaire = fields.Text(
         string="Si nous n'avons pas pu rencontrer le représentant de l'entité, quelles mesures de vigilance complémentaires avons-nous mises en œuvre ?"
@@ -433,7 +433,7 @@ class SabsQuestionnaire(models.Model):
         string="Estimons-nous que nous avons pu identifier l'entité ?"
     )
     identification_conclusion = fields.Text(
-        string="Conclusion identification"
+        string="Si nous estimons que nous n'avons pas pu identifier l'entité à l'issue des travaux effectués à cet effet, nous ne pouvons pas accepter le mandat"
     )
 
     # ========== Appréciation du risque de blanchiment ==========

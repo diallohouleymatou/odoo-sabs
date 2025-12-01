@@ -368,16 +368,36 @@
                         <group>
                         </group>
                     </group>
+                    
+                    <!-- Question 1: Documents officiels -->
                     <group>
                         <field name="identification_documents_obtained" widget="radio"/>
-                        <field name="identification_documents_comment" placeholder="Commentaire sur les documents..."/>
+                    </group>
+                    <group>
+                        <field name="identification_documents_comment" placeholder="Les documents obtenus datent de plus de trois mois. Documents à obtenir..."/>
+                    </group>
+                    
+                    <!-- Question 2: Documents commerciaux -->
+                    <group>
                         <field name="identification_commercial_docs" widget="radio"/>
-                        <field name="identification_commercial_docs_detail" placeholder="Statuts et RCCM"/>
+                    </group>
+                    <group>
+                        <field name="identification_commercial_docs_comment" placeholder="Statuts et RCCM"/>
+                    </group>
+                    
+                    <!-- Question 3: Pièces d'identité dirigeants -->
+                    <group>
                         <field name="identification_id_dirigeants" widget="radio"/>
-                        <field name="identification_id_dirigeants_comment" placeholder="Commentaire sur les pièces d'identité..."/>
-                        <field name="identification_vigilance_complementaire" placeholder="Mesures de vigilance complémentaires..."/>
+                    </group>
+                    <group>
+                        <field name="identification_id_dirigeants_comment" placeholder="En attente des copies de passeport ou CNI en cours de validité"/>
+                    </group>
+                    
+                    <!-- Questions complémentaires -->
+                    <group>
+                        <field name="identification_vigilance_complementaire" placeholder="L'équipe de la mission a pu rencontrer le gérant..."/>
                         <field name="identification_entite_ok" widget="radio"/>
-                        <field name="identification_conclusion" placeholder="Conclusion de l'identification..."/>
+                        <field name="identification_conclusion" placeholder="Nous avons procédé à l'identification"/>
                     </group>
 
                     <!-- ====================================================================== -->
