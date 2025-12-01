@@ -124,6 +124,23 @@ class SabsQuestionnaire(models.Model):
         [('oui', 'Oui'), ('non', 'Non')],
         string="L'entité est-elle la société-mère du groupe ?"
     )
+    group_components_org_chart = fields.Text(
+        string='Composants du groupe ou Organigramme'
+    )
+    group_audit_info = fields.Text(
+        string='Informations sur l\'auditeur des composants'
+    )
+    has_group_audit_access = fields.Selection(
+        [('oui', 'Oui'), ('non', 'Non'), ('n_a', 'N/A Non')],
+        string="Accès à toute l'information nécessaire à l'audit du groupe (ISA 600) ?"
+    )
+    is_subsidiary = fields.Selection(
+        [('oui', 'Oui'), ('non', 'Non')],
+        string="L'entité est-elle une filiale ?"
+    )
+    group_auditor_name = fields.Char(
+        string='Nom de l\'auditeur du groupe'
+    )
     actionnariat_ids = fields.One2many(
         'sabs.actionnariat',
         'questionnaire_id',

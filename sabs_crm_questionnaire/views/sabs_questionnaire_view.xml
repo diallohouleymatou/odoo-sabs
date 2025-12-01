@@ -204,6 +204,11 @@
                             <field name="is_group_member" widget="radio"/>
                             <field name="group_name" invisible="is_group_member != 'oui'"/>
                             <field name="is_parent_company" widget="radio"/>
+                            <field name="group_components_org_chart" invisible="is_parent_company != 'oui'"/>
+                            <field name="group_audit_info" invisible="is_parent_company != 'oui'"/>
+                            <field name="has_group_audit_access" widget="radio" invisible="is_parent_company != 'oui'"/>
+                            <field name="is_subsidiary" widget="radio"/>
+                            <field name="group_auditor_name" invisible="is_subsidiary != 'oui'"/>
                         </group>
                     </group>
                     <separator string="Actionnariat (Identité, Montant, % de détention)"/>
