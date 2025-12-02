@@ -521,12 +521,43 @@
                     <!-- ====================================================================== -->
                     <separator string="14. INDÉPENDANCE, CONFLITS D'INTÉRÊT, IMPARTIALITÉ" style="font-weight: bold; font-size: 14pt; background-color: #ffebcd; padding: 5px; margin-top: 20px;"/>
                     <separator string="13. Indépendance, conflits d'intérêt, impartialité"/>
+                    
                     <group>
                         <field name="indep_has_breach" widget="radio"/>
+                        <field name="indep_has_breach_observation" placeholder="La déclaration d'indépendance de la mission a été signée"/>
+                    </group>
+                    
+                    <group>
                         <field name="indep_auto_revision" widget="radio"/>
+                        <field name="indep_auto_revision_analysis" placeholder="Non applicable"/>
+                    </group>
+                    
+                    <separator string="Avons-nous identifié :"/>
+                    <group>
                         <field name="indep_family_links" widget="radio"/>
+                        <field name="indep_family_links_observation" placeholder="Observation..."/>
+                    </group>
+                    <group>
+                        <field name="indep_personal_links" widget="radio"/>
+                        <field name="indep_personal_links_observation" placeholder="Observation..."/>
+                    </group>
+                    <group>
                         <field name="indep_financial_links" widget="radio"/>
+                        <field name="indep_financial_links_observation" placeholder="Observation..."/>
+                    </group>
+                    <group>
+                        <field name="indep_links_obstacle" widget="radio"/>
+                        <field name="indep_links_obstacle_observation" placeholder="Observation..."/>
+                    </group>
+                    
+                    <group>
                         <field name="indep_incompatibility" widget="radio"/>
+                        <field name="indep_incompatibility_observation" placeholder="Observation..."/>
+                    </group>
+                    
+                    <group>
+                        <field name="indep_financial_dependence" widget="radio"/>
+                        <field name="indep_financial_dependence_observation" placeholder="Observation..."/>
                     </group>
 
                     <!-- ====================================================================== -->

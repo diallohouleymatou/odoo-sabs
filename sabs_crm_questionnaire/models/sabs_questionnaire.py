@@ -597,23 +597,59 @@ class SabsQuestionnaire(models.Model):
     # ========== 13. Indépendance, conflits d'intérêt, impartialité ==========
     indep_has_breach = fields.Selection(
         [('oui', 'Oui'), ('non', 'Non')],
-        string="Éléments portant atteinte à l'indépendance ?"
+        string="Avons-nous identifié des éléments susceptibles de porter atteinte à l'indépendance de l'équipe d'audit ou du cabinet ?"
+    )
+    indep_has_breach_observation = fields.Text(
+        string="Observation"
     )
     indep_auto_revision = fields.Selection(
         [('oui', 'Oui'), ('non', 'Non')],
-        string="Éléments créant une situation d'auto-révision ?"
+        string="Avons-nous identifié des éléments susceptibles de créer des situations d'auto-révision ?"
+    )
+    indep_auto_revision_analysis = fields.Text(
+        string="Joindre l'analyse qui a été effectuée des situations d'auto-révision."
     )
     indep_family_links = fields.Selection(
         [('oui', 'Oui'), ('non', 'Non')],
-        string='Liens familiaux ?'
+        string='a. Des liens familiaux'
+    )
+    indep_family_links_observation = fields.Text(
+        string="Observation"
+    )
+    indep_personal_links = fields.Selection(
+        [('oui', 'Oui'), ('non', 'Non')],
+        string="b. D'autres liens personnels"
+    )
+    indep_personal_links_observation = fields.Text(
+        string="Observation"
     )
     indep_financial_links = fields.Selection(
         [('oui', 'Oui'), ('non', 'Non')],
-        string='Liens financiers ?'
+        string='c. Des liens financiers'
+    )
+    indep_financial_links_observation = fields.Text(
+        string="Observation"
+    )
+    indep_links_obstacle = fields.Selection(
+        [('oui', 'Oui'), ('non', 'Non')],
+        string="Susceptibles de faire obstacle à l'acceptation du mandat ?"
+    )
+    indep_links_obstacle_observation = fields.Text(
+        string="Observation"
     )
     indep_incompatibility = fields.Selection(
         [('oui', 'Oui'), ('non', 'Non')],
-        string="Éléments susceptibles de créer une situation d'incompatibilité ?"
+        string="Avons-nous identifié des éléments susceptibles de créer une situation d'incompatibilité ?"
+    )
+    indep_incompatibility_observation = fields.Text(
+        string="Observation"
+    )
+    indep_financial_dependence = fields.Selection(
+        [('oui', 'Oui'), ('non', 'Non')],
+        string="Dépendance financière du cabinet ou du signataire"
+    )
+    indep_financial_dependence_observation = fields.Text(
+        string="Observation"
     )
 
     # ========== Décision Finale & Signature ==========
