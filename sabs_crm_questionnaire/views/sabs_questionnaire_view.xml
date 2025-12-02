@@ -420,15 +420,24 @@
                     <!-- ====================================================================== -->
                     <separator string="12. HONORAIRES" style="font-weight: bold; font-size: 14pt; background-color: #ffebcd; padding: 5px; margin-top: 20px;"/>
                     <separator string="6. Honoraires"/>
-                    <group string="Budget d'honoraires envisagé (Comptes annuels)">
+                    
+                    <!-- Budget d'honoraires envisagé -->
+                    <separator string="Budget d'honoraires envisagé"/>
+                    <group string="Comptes annuels">
                         <field name="budget_annual_hours"/>
-                        <field name="budget_annual_fcfa"/>
+                        <field name="budget_annual_kfcfa"/>
                     </group>
-                    <group>
-                        <field name="is_fee_tender" widget="radio"/>
-                        <field name="is_fee_gt_10_percent_cabinet" widget="radio"/>
-                        <field name="is_fee_gt_25_percent_signataire" widget="radio"/>
-                        <field name="fee_safeguards_description" invisible="is_fee_gt_10_percent_cabinet != 'oui' and is_fee_gt_25_percent_signataire != 'oui'"/>
+                    <group string="Comptes consolidés">
+                        <field name="budget_consolidated_hours"/>
+                        <field name="budget_consolidated_kfcfa"/>
+                    </group>
+                    <group string="Autres">
+                        <field name="budget_autres_hours"/>
+                        <field name="budget_autres_kfcfa"/>
+                    </group>
+                    <group string="TOTAL">
+                        <field name="budget_total_hours" readonly="1"/>
+                        <field name="budget_total_kfcfa" readonly="1"/>
                     </group>
 
                     <!-- ====================================================================== -->

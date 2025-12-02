@@ -459,23 +459,49 @@ class SabsQuestionnaire(models.Model):
     )
 
     # ========== 6. Honoraires ==========
-    budget_annual_hours = fields.Integer(string='Budget Annuel (Heures)')
-    budget_annual_fcfa = fields.Float(string='Budget Annuel (FCFA)')
-    is_fee_tender = fields.Selection(
-        [('oui', 'Oui'), ('non', 'Non')],
-        string="Mandat fait-il l'objet d'un appel d'offres ?"
+    # Comptes annuels
+    budget_annual_hours = fields.Char(string='En heures')
+    budget_annual_kfcfa = fields.Char(string='En KFCFA')
+    
+    # Comptes consolidés
+    budget_consolidated_hours = fields.Char(string='En heures')
+    budget_consolidated_kfcfa = fields.Char(string='En KFCFA')
+    
+    # Autres
+    budget_autres_hours = fields.Char(string='En heures')
+    budget_autres_kfcfa = fields.Char(string='En KFCFA')
+    
+    # Total (calculé automatiquement)
+    budget_total_hours = fields.Char(
+        string='En heures',
+        compute='_compute_budget_total',
+        store=True
     )
-    is_fee_gt_10_percent_cabinet = fields.Selection(
-        [('oui', 'Oui'), ('non', 'Non')],
-        string='Honoraires > 10 % CA cabinet ?'
+    budget_total_kfcfa = fields.Char(
+        string='En KFCFA',
+        compute='_compute_budget_total',
+        store=True
     )
-    is_fee_gt_25_percent_signataire = fields.Selection(
-        [('oui', 'Oui'), ('non', 'Non')],
-        string='Honoraires > 25 % CA signataire ?'
-    )
-    fee_safeguards_description = fields.Text(
-        string='Mesures de sauvegarde envisagées (si risque de dépendance)'
-    )
+
+    @api.depends('budget_annual_hours', 'budget_consolidated_hours', 'budget_autres_hours',
+                 'budget_annual_kfcfa', 'budget_consolidated_kfcfa', 'budget_autres_kfcfa')
+    def _compute_budget_total(self):
+        for record in self:
+            # Calcul pour les heures
+            total_hours = 0
+            for value in [record.budget_annual_hours, record.budget_consolidated_hours, record.budget_autres_hours]:
+                if value and value.replace('.', '').replace(',', '').isdigit():
+                    # Convertir en nombre (gérer les virgules et points)
+                    total_hours += float(value.replace(',', '.'))
+            record.budget_total_hours = str(int(total_hours)) if total_hours else '0'
+            
+            # Calcul pour les KFCFA
+            total_kfcfa = 0
+            for value in [record.budget_annual_kfcfa, record.budget_consolidated_kfcfa, record.budget_autres_kfcfa]:
+                if value and value.replace('.', '').replace(',', '').replace(' ', '').isdigit():
+                    # Convertir en nombre (gérer les virgules, points et espaces)
+                    total_kfcfa += float(value.replace(',', '.').replace(' ', ''))
+            record.budget_total_kfcfa = str(int(total_kfcfa)) if total_kfcfa else '0'
 
     # ========== 7. Équipe d'audit & Compétence ==========
     associe_signataire_id = fields.Many2one(
