@@ -503,18 +503,95 @@ class SabsQuestionnaire(models.Model):
                     total_kfcfa += float(value.replace(',', '.').replace(' ', ''))
             record.budget_total_kfcfa = str(int(total_kfcfa)) if total_kfcfa else '0'
 
+    # Montant total des honoraires du commissaire aux comptes précédent
+    previous_auditor_fees_annual = fields.Char(
+        string='Comptes annuels'
+    )
+    previous_auditor_fees_consolidated = fields.Char(
+        string='Comptes consolidés'
+    )
+
+    # Questions sur les honoraires et dépendance
+    fees_tender = fields.Selection(
+        [('oui', 'Oui'), ('non', 'Non'), ('non_applicable', 'Non applicable')],
+        string="Le mandat du commissaire aux comptes fait-il l'objet d'un appel d'offres ?"
+    )
+    fees_tender_observation = fields.Text(
+        string="Observation"
+    )
+    fees_gt_10_percent = fields.Selection(
+        [('oui', 'Oui'), ('non', 'Non'), ('non_applicable', 'Non applicable')],
+        string="Les honoraires envisagés représentent-ils plus de 10 % du total du chiffre d'affaires du cabinet ?"
+    )
+    fees_gt_10_percent_observation = fields.Text(
+        string="Observation"
+    )
+    fees_gt_25_percent = fields.Selection(
+        [('oui', 'Oui'), ('non', 'Non'), ('non_applicable', 'Non applicable')],
+        string="Les honoraires envisagés représentent-ils plus de 25 % du total du chiffre d'affaires du signataire ?"
+    )
+    fees_gt_25_percent_observation = fields.Text(
+        string="Observation"
+    )
+
+    # Barème indicatif (champs informatifs uniquement)
+    billing_scale_info = fields.Text(
+        string="Barème indicatif",
+        default="""Montant total du bilan et des produits d'exploitation et des produits financiers, hors taxes - Nombre normal d'heures de travail:
+        
+• Jusqu'à 200 066 885 FCFA → 20 à 35 heures
+• De 200 066 885 à 498 527 360 FCFA → 30 à 50 heures
+• De 498 527 360 à 819 946 250 FCFA → 40 à 60 heures
+• De 819 946 250 à 2 000 668 850 FCFA → 50 à 80 heures
+• De 2 000 668 850 à 4 999 704 254 FCFA → 70 à 120 heures
+• De 4 999 704 254 à 10 000 064 465 FCFA → 100 à 200 heures
+• De 10 000 064 465 à 30 000 193 395 FCFA → 180 à 360 heures
+• De 30 000 193 393 à 80 026 754 000 FCFA → 300 à 700 heures""",
+        readonly=True
+    )
+
     # ========== 7. Équipe d'audit & Compétence ==========
-    associe_signataire_id = fields.Many2one(
-        'res.users',
+    associe_signataire = fields.Char(
         string='Associé signataire'
     )
-    senior_manager_id = fields.Many2one(
-        'res.users',
+    associe_eqcr = fields.Char(
+        string='Associé, EQCR'
+    )
+    senior_manager = fields.Char(
         string='Sénior Manager / Manager'
     )
+    
+    # Autres membres de l'équipe
+    team_member_ids = fields.One2many(
+        'sabs.team.member',
+        'questionnaire_id',
+        string='Autres membres de l\'équipe'
+    )
+    
     competence_ok = fields.Selection(
         [('oui', 'Oui'), ('non', 'Non')],
         string='Possédons-nous la compétence requise pour effectuer la mission ?'
+    )
+    competence_observation = fields.Text(
+        string='Observations'
+    )
+
+    # ========== 12. Équipe d'audit finale ==========
+    final_associe_signataire = fields.Char(
+        string='Associé signataire'
+    )
+    final_associe_eqcr = fields.Char(
+        string='Associé, EQCR'
+    )
+    final_senior_manager = fields.Char(
+        string='Sénior Manager / Manager'
+    )
+    
+    # Autres membres de l'équipe finale
+    final_team_member_ids = fields.One2many(
+        'sabs.final.team.member',
+        'questionnaire_id',
+        string='Autres membres de l\'équipe finale'
     )
 
     # ========== 13. Indépendance, conflits d'intérêt, impartialité ==========

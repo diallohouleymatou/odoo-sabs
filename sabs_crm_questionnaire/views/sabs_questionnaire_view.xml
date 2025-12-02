@@ -440,18 +440,80 @@
                         <field name="budget_total_kfcfa" readonly="1"/>
                     </group>
 
+                    <!-- Montant total des honoraires du commissaire aux comptes précédent -->
+                    <separator string="Montant total des honoraires du commissaire aux comptes précédent"/>
+                    <group>
+                        <field name="previous_auditor_fees_annual"/>
+                        <field name="previous_auditor_fees_consolidated"/>
+                    </group>
+
+                    <!-- Questions sur les honoraires et dépendance financière -->
+                    <group>
+                        <field name="fees_tender" widget="radio"/>
+                        <field name="fees_tender_observation" placeholder="Observation..."/>
+                    </group>
+                    <group>
+                        <field name="fees_gt_10_percent" widget="radio"/>
+                        <field name="fees_gt_10_percent_observation" placeholder="En cas de réponse positive, décrire les mesures de sauvegarde envisagées pour réduire le risque de dépendance financière..."/>
+                    </group>
+                    <group>
+                        <field name="fees_gt_25_percent" widget="radio"/>
+                        <field name="fees_gt_25_percent_observation" placeholder="En cas de réponse positive, décrire les mesures de sauvegarde envisagées pour réduire le risque de dépendance financière..."/>
+                    </group>
+
+                    <!-- Barème indicatif -->
+                    <separator string="Montant total du bilan et des produits d'exploitation et des produits financiers, hors taxes"/>
+                    <group>
+                        <field name="billing_scale_info" nolabel="1" readonly="1" widget="text"/>
+                    </group>
+
                     <!-- ====================================================================== -->
                     <!-- SECTION 13: Équipe & Compétence -->
                     <!-- ====================================================================== -->
                     <separator string="13. ÉQUIPE D'AUDIT &amp; COMPÉTENCE" style="font-weight: bold; font-size: 14pt; background-color: #ffebcd; padding: 5px; margin-top: 20px;"/>
                     <separator string="7. Équipe d'audit proposée"/>
                     <group>
-                        <field name="associe_signataire_id"/>
-                        <field name="senior_manager_id"/>
+                        <field name="associe_signataire" placeholder="Ex: Ndèye Marième Fall"/>
+                        <field name="associe_eqcr" placeholder="Ex: N/A"/>
+                        <field name="senior_manager" placeholder="Ex: Mohamadou Lamine Loum"/>
+                    </group>
+                    
+                    <!-- Autres membres de l'équipe -->
+                    <group string="Autres membres de l'équipe">
+                        <field name="team_member_ids" nolabel="1">
+                            <list editable="bottom">
+                                <field name="function"/>
+                                <field name="name"/>
+                            </list>
+                        </field>
                     </group>
                     <separator string="8. Compétence"/>
                     <group>
                         <field name="competence_ok" widget="radio"/>
+                        <field name="competence_observation" placeholder="Observations..."/>
+                    </group>
+
+                    <!-- ====================================================================== -->
+                    <!-- SECTION: Équipe d'audit finale -->
+                    <!-- ====================================================================== -->
+                    <separator string="12. ÉQUIPE D'AUDIT FINALE" style="font-weight: bold; font-size: 14pt; background-color: #ffebcd; padding: 5px; margin-top: 20px;"/>
+                    <p class="text-muted">
+                        Sur la base des réponses aux questions précédentes, la mission sera placée sous la supervision de :
+                    </p>
+                    <group>
+                        <field name="final_associe_signataire" placeholder="Ex: Ndèye Marième Fall"/>
+                        <field name="final_associe_eqcr" placeholder="Ex: N/A"/>
+                        <field name="final_senior_manager" placeholder="Ex: Mohamadou Lamine LOUM"/>
+                    </group>
+                    
+                    <!-- Autres membres de l'équipe finale -->
+                    <group string="Autres membres de l'équipe">
+                        <field name="final_team_member_ids" nolabel="1">
+                            <list editable="bottom">
+                                <field name="function"/>
+                                <field name="name"/>
+                            </list>
+                        </field>
                     </group>
 
                     <!-- ====================================================================== -->
@@ -480,8 +542,8 @@
                     </group>
                     <separator string="13. Approbation (Signature)"/>
                     <group>
-                        <field name="associe_signataire_id" readonly="1"/>
-                        <field name="signature_image" widget="signature" options="{'full_name': 'associe_signataire_id'}" class="oe_signature_form"/>
+                        <field name="associe_signataire" readonly="1"/>
+                        <field name="signature_image" widget="signature" options="{'full_name': 'associe_signataire'}" class="oe_signature_form"/>
                     </group>
                     <div class="alert alert-info" role="alert">
                         <strong>Note:</strong> La signature de l'associé signataire est obligatoire pour valider la décision.
@@ -498,7 +560,8 @@
         </field>
     </record>
 
-    <!-- Menu pour accéder aux questionnaires -->
+    <!-- Menu désactivé - Le questionnaire est accessible uniquement via les opportunités CRM -->
+    <!--
     <menuitem id="menu_sabs_questionnaire_root"
               name="Questionnaires SABS"
               sequence="100"/>
@@ -508,4 +571,5 @@
               parent="menu_sabs_questionnaire_root"
               action="sabs_questionnaire_action"
               sequence="10"/>
+    -->
 </odoo>
