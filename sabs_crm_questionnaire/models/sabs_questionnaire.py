@@ -356,35 +356,56 @@ class SabsQuestionnaire(models.Model):
 
     # ========== Commissariat aux comptes (suite section risques) ==========
     cac_previous_non_renewal_reason = fields.Selection(
-        [('oui', 'Oui'), ('non', 'Non'), ('premier_mandat', 'Il s\'agit d\'un premier mandat de commissariat aux comptes')],
-        string="Le commissaire aux comptes précédent nous a-t-il informés, que le non-renouvellement de son mandat était motivé par une volonté de l'entité de contourner les obligations légales de nature à faire obstacle à l'acceptation du mandat ?"
+        [('oui', 'Oui'), ('non', 'Non')],
+        string="Non-renouvellement motivé ?",
+        help="Le commissaire aux comptes précédent nous a-t-il informés, que le non-renouvellement de son mandat était motivé par une volonté de l'entité de contourner les obligations légales de nature à faire obstacle à l'acceptation du mandat ?"
     )
+    cac_previous_non_renewal_reason_observation = fields.Text(string="Observation (Non-renouvellement)")
+
     cac_previous_reports_reserves = fields.Selection(
-        [('oui', 'Oui'), ('non', 'Non'), ('non_applicable', 'Non applicable')],
-        string="Les rapports sur les comptes annuels et consolidés (le cas échéant) des trois derniers exercices présentent-ils des réserves ou refus de certifier ?"
+        [('oui', 'Oui'), ('non', 'Non')],
+        string="Réserves/Refus précédents ?",
+        help="Les rapports sur les comptes annuels et consolidés (le cas échéant) des trois derniers exercices présentent-ils des réserves ou refus de certifier ?"
     )
+    cac_previous_reports_reserves_observation = fields.Text(string="Observation (Réserves/Refus)")
+
     cac_pressure_fees = fields.Selection(
-        [('oui', 'Oui'), ('non', 'Non'), ('premiere_intervention', 'Il s\'agit de notre première intervention')],
-        string="Les dirigeants mettent-ils sur le commissaire aux comptes une pression excessive sur les honoraires ?"
+        [('oui', 'Oui'), ('non', 'Non')],
+        string="Pression sur honoraires ?",
+        help="Les dirigeants mettent-ils sur le commissaire aux comptes une pression excessive sur les honoraires ?"
     )
+    cac_pressure_fees_observation = fields.Text(string="Observation (Pression Honoraires)")
+
     cac_pressure_deadlines = fields.Selection(
-        [('oui', 'Oui'), ('non', 'Non'), ('premiere_intervention', 'Il s\'agit de notre première intervention')],
-        string="Les dirigeants mettent-ils sur le commissaire aux comptes une pression excessive en termes de délais pour la délivrance des rapports ?"
+        [('oui', 'Oui'), ('non', 'Non')],
+        string="Pression sur délais ?",
+        help="Les dirigeants mettent-ils sur le commissaire aux comptes une pression excessive en termes de délais pour la délivrance des rapports ?"
     )
+    cac_pressure_deadlines_observation = fields.Text(string="Observation (Pression Délais)")
+
     cac_co_commissariat = fields.Selection(
-        [('oui', 'Oui'), ('non', 'Non'), ('non_applicable', 'Non applicable')],
-        string="Sommes-nous en co-commissariat aux comptes ?"
+        [('oui', 'Oui'), ('non', 'Non')],
+        string="Co-commissariat ?",
+        help="Sommes-nous en co-commissariat aux comptes ?"
     )
+    cac_co_commissariat_observation = fields.Text(string="Observation (Co-commissariat)")
+
     cac_other_refusals = fields.Selection(
         [('oui', 'Oui'), ('non', 'Non')],
-        string="Avons-nous connaissance du refus d'autres cabinets de rendre des services professionnels à l'entité ?"
+        string="Refus d'autres cabinets ?",
+        help="Avons-nous connaissance du refus d'autres cabinets de rendre des services professionnels à l'entité ?"
     )
+    cac_other_refusals_observation = fields.Text(string="Observation (Refus autres cabinets)")
+
     cac_frequent_changes = fields.Selection(
         [('oui', 'Oui'), ('non', 'Non')],
-        string="Au cours des 5 dernières années, l'entité a-t-elle fréquemment changé ses conseils ?"
+        string="Changements fréquents de conseils ?",
+        help="Au cours des 5 dernières années, l'entité a-t-elle fréquemment changé ses conseils ?"
     )
+    cac_frequent_changes_observation = fields.Text(string="Observation (Changements fréquents)")
+
     cac_observations = fields.Text(
-        string="Observations"
+        string="Autres Observations Générales"
     )
 
     # ========== 5. LBC/FT ==========
@@ -668,6 +689,31 @@ class SabsQuestionnaire(models.Model):
         help="Signature électronique de l'associé signataire."
     )
 
+    # ========== Wizard / Multi-Steps Management ==========
+    current_step = fields.Selection([
+        ('step_1', 'I. Identification Légale'),
+        ('step_2', 'II. Gouvernance & Structure'),
+        ('step_3', 'III. Documents & Conformité'),
+        ('step_4', 'IV. Conditions Opérationnelles'),
+        ('step_final', 'Décision Finale'),
+    ], string='Étape Courante', default='step_1', tracking=False)
+
+    def action_next_step(self):
+        """Passe à l'étape suivante du formulaire"""
+        steps = ['step_1', 'step_2', 'step_3', 'step_4', 'step_final']
+        for i, step in enumerate(steps):
+            if self.current_step == step and i < len(steps) - 1:
+                self.current_step = steps[i + 1]
+                return
+
+    def action_previous_step(self):
+        """Retourne à l'étape précédente du formulaire"""
+        steps = ['step_1', 'step_2', 'step_3', 'step_4', 'step_final']
+        for i, step in enumerate(steps):
+            if self.current_step == step and i > 0:
+                self.current_step = steps[i - 1]
+                return
+
     # ========== Méthodes ==========
     @api.model_create_multi
     def create(self, vals_list):
@@ -682,12 +728,7 @@ class SabsQuestionnaire(models.Model):
         """Valide le questionnaire et met à jour le statut en fonction de la décision finale"""
         self.ensure_one()
 
-        if not self.signature_image:
-            raise UserError(_(
-                "La signature de l'Associé signataire est obligatoire "
-                "pour valider la décision."
-            ))
-
+        # Validation des champs obligatoires pour la décision finale
         if not self.decision_finale:
             raise UserError(_(
                 "Vous devez sélectionner une décision finale avant de valider."
@@ -696,6 +737,12 @@ class SabsQuestionnaire(models.Model):
         if not self.vigilance_level:
             raise UserError(_(
                 "Vous devez sélectionner un niveau de vigilance avant de valider."
+            ))
+
+        if not self.signature_image:
+            raise UserError(_(
+                "La signature de l'Associé signataire est obligatoire "
+                "pour valider la décision."
             ))
 
         if self.decision_finale == 'refused':

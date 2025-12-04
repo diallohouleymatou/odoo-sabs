@@ -81,14 +81,25 @@
         <field name="arch" type="xml">
             <form string="Questionnaire d'Acceptation">
                 <header>
+                    <button name="action_previous_step"
+                            type="object"
+                            string="◀ Précédent"
+                            invisible="current_step == 'step_1' or state != 'draft'"/>
+                    <button name="action_next_step"
+                            type="object"
+                            string="Continuer ▶"
+                            class="oe_highlight"
+                            invisible="current_step == 'step_final' or state != 'draft'"/>
                     <button name="action_validate_questionnaire"
                             type="object"
                             string="Valider Décision"
                             class="oe_highlight"
-                            invisible="state in ['validated', 'refused']"/>
-                    <field name="state" widget="statusbar" statusbar_visible="draft,to_approve,validated"/>
+                            invisible="state != 'in_review'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,in_review,validated"/>
                 </header>
                 <sheet>
+                    <field name="current_step" invisible="1"/>
+                    
                     <div class="oe_title">
                         <h1><field name="name" readonly="1"/></h1>
                     </div>
@@ -103,476 +114,345 @@
                         </group>
                     </group>
 
-                    <!-- ====================================================================== -->
-                    <!-- SECTION 0: Traçabilité & Révisions -->
-                    <!-- ====================================================================== -->
-                    <separator string="0. TRAÇABILITÉ &amp; RÉVISIONS" style="font-weight: bold; font-size: 14pt; background-color: #ffebcd; padding: 5px;"/>
-                    <group>
-                        <group string="Rédaction">
-                            <field name="redacteur_id" readonly="1"/>
-                            <field name="redacteur_function" readonly="1"/>
-                            <field name="redacteur_date" readonly="1"/>
-                            <field name="redacteur_visa" readonly="1"/>
-                        </group>
-                        <group string="Vérification">
-                            <field name="verification_user_id"/>
-                            <field name="verification_function"/>
-                            <field name="verification_date"/>
-                            <field name="verification_visa"/>
-                        </group>
-                        <group string="Approbation">
-                            <field name="approbation_user_id"/>
-                            <field name="approbation_function"/>
-                            <field name="approbation_date"/>
-                            <field name="approbation_visa"/>
-                        </group>
-                    </group>
-                    <separator string="Historique des Révisions"/>
-                    <field name="revision_ids"/>
+                    <notebook>
+                        <!-- STEP 1: I. IDENTIFICATION LÉGALE -->
+                        <page string="I. Identification" name="step_1" invisible="current_step != 'step_1'">
+                            <group>
+                                <group>
+                                    <field name="entity_address"/>
+                                    <field name="legal_form"/>
+                                    <field name="activity_sector"/>
+                                </group>
+                                <group>
+                                    <field name="has_international_ops" widget="radio"/>
+                                    <field name="is_listed" widget="radio"/>
+                                    <field name="cotation_market" invisible="is_listed != 'oui'"/>
+                                </group>
+                            </group>
+                        </page>
 
-                    <!-- ====================================================================== -->
-                    <!-- SECTION 1: Objectifs & Usage -->
-                    <!-- ====================================================================== -->
-                    <separator string="1. OBJECTIFS &amp; USAGE" style="font-weight: bold; font-size: 14pt; background-color: #ffebcd; padding: 5px; margin-top: 20px;"/>
-                    <group>
-                        <separator string="OBJECTIFS"/>
-                        <div>
-                            <p style="margin: 10px 0;">
-                                Les politiques et procédures pour l'acceptation des missions sont destinées à obtenir
-                                l'assurance raisonnable que nous n'acceptons un mandat que si :
-                            </p>
-                            <ul style="margin-left: 20px;">
-                                <li>Nous sommes compétents pour effectuer le travail et possédons les capacités nécessaires.</li>
-                                <li>Nous pouvons nous conformer aux règles d'éthique pertinentes.</li>
-                                <li>Nous avons pris en considération l'intégrité du client et ne disposons d'aucune information qui nous conduirait à conclure que le client manque d'intégrité.</li>
-                            </ul>
-                        </div>
-                        <separator string="MODALITÉS D'UTILISATION"/>
-                        <div>
-                            <p style="margin: 10px 0;">
-                                Ce questionnaire d'acceptation est rempli lors de la phase d'acceptation de la mission.
-                                L'acceptation doit être approuvée au niveau approprié dans le cabinet avant que la lettre
-                                de mission ne soit envoyée.
-                            </p>
-                        </div>
-                    </group>
+                        <!-- STEP 2: II. GOUVERNANCE & STRUCTURE -->
+                        <page string="II. Gouvernance" name="step_2" invisible="current_step != 'step_2'">
+                            <notebook>
+                                <!-- TAB 1: STRUCTURE -->
+                                <page string="Structure &amp; Groupe" name="step_2_structure">
+                                    <group>
+                                        <group>
+                                            <field name="direction_structure"/>
+                                            <field name="dirigeants_list"/>
+                                        </group>
+                                        <group>
+                                            <field name="is_group_member" widget="radio"/>
+                                            <field name="group_name" invisible="is_group_member != 'oui'"/>
+                                            <field name="is_parent_company" widget="radio"/>
+                                            <field name="group_components_org_chart" invisible="is_parent_company != 'oui'"/>
+                                            <field name="group_audit_info" invisible="is_parent_company != 'oui'"/>
+                                            <field name="has_group_audit_access" widget="radio" invisible="is_parent_company != 'oui'"/>
+                                            <field name="is_subsidiary" widget="radio"/>
+                                            <field name="group_auditor_name" invisible="is_subsidiary != 'oui'"/>
+                                        </group>
+                                    </group>
+                                </page>
 
-                    <!-- ====================================================================== -->
-                    <!-- SECTION 2: Travaux Préalables -->
-                    <!-- ====================================================================== -->
-                    <separator string="2. TRAVAUX PRÉALABLES" style="font-weight: bold; font-size: 14pt; background-color: #ffebcd; padding: 5px; margin-top: 20px;"/>
-                    <group>
-                        <div>
-                            <p style="margin: 10px 0;">
-                                Préalablement à l'acceptation de tout nouveau mandat de commissariat aux comptes, il convient de passer en revue les critères suivants :
-                            </p>
-                            <ul style="margin-left: 20px;">
-                                <li>Connaissance de l’entreprise afin de déterminer le niveau de risque lié à son activité, à son environnement, à sa situation financière et aux risques divers qu’elle peut receler, à la qualité de son information financière, à l’image qu’elle diffuse, à la réputation de sa direction, de ses actionnaires et partenaires ;</li>
-                                <li>Consultation des bases de données disponibles, les sites internet ou encore le registre du commerce et des sociétés ;</li>
-                                <li>Respect de l’indépendance du commissaire aux comptes ;</li>
-                                <li>Absence de conflits d’intérêt ;</li>
-                                <li>Nature de la mission ;</li>
-                                <li>Montant des honoraires prévus ;</li>
-                                <li>Intervention de confrères (co-commissariat ou filiales de groupe) ;</li>
-                                <li>Capacité à offrir le service sollicité en termes de compétence, d’habilitation et de disponibilité au niveau de l’associé concerné et du cabinet ;</li>
-                                <li>Échanges avec le commissaire aux comptes précédent, l'expert-comptable ou d'autres tiers ayant une relation présente ou passée avec l’entité (sous réserve des dispositions relatives à leur secret professionnel) ;</li>
-                                <li>Renseignements obtenus auprès de son personnel ou auprès de tiers.</li>
-                            </ul>
-                            <p style="margin: 10px 0;">
-                                Article 08 portant sur l’acceptation ou le maintien de relations clients et de missions d’audit de la norme ISA 220 impose au cabinet d’obtenir les informations qu’il considère comme nécessaires dans les circonstances avant d’accepter une mission pour un nouveau client.
-                            </p>
-                            <p style="margin: 10px 0;">
-                                A cet effet, il réunit les informations nécessaires :
-                            </p>
-                            <ul style="margin-left: 20px;">
-                                <li>a) Sur la structure de la personne ou entité dont les comptes seront certifiés, son actionnariat et son domaine d’activité ;</li>
-                                <li>b) Sur son mode de direction et sur la politique de ses dirigeants en matière de contrôle interne et d’information financière.</li>
-                            </ul>
-                        </div>
-                    </group>
+                                <!-- TAB 2: DATA -->
+                                <page string="Actionnariat &amp; Finances" name="step_2_data">
+                                    <separator string="Actionnariat"/>
+                                    <field name="actionnariat_ids">
+                                        <list editable="bottom">
+                                            <field name="name"/>
+                                            <field name="montant_fcfa"/>
+                                            <field name="pourcentage_detention" widget="percentage"/>
+                                        </list>
+                                    </field>
 
-                    <!-- ====================================================================== -->
-                    <!-- SECTION 3: Entité & Actionnariat -->
-                    <!-- ====================================================================== -->
-                    <separator string="3. ENTITÉ &amp; ACTIONNARIAT" style="font-weight: bold; font-size: 14pt; background-color: #ffebcd; padding: 5px; margin-top: 20px;"/>
-                    <separator string="1. Informations relatives à l'entité"/>
-                    <group>
-                        <group>
-                            <field name="entity_address"/>
-                            <field name="legal_form"/>
-                            <field name="activity_sector"/>
-                            <field name="direction_structure"/>
-                            <field name="dirigeants_list"/>
-                        </group>
-                        <group>
-                            <field name="has_international_ops" widget="radio"/>
-                            <field name="is_listed" widget="radio"/>
-                            <field name="cotation_market" invisible="is_listed != 'oui'"/>
-                            <field name="is_group_member" widget="radio"/>
-                            <field name="group_name" invisible="is_group_member != 'oui'"/>
-                            <field name="is_parent_company" widget="radio"/>
-                            <field name="group_components_org_chart" invisible="is_parent_company != 'oui'"/>
-                            <field name="group_audit_info" invisible="is_parent_company != 'oui'"/>
-                            <field name="has_group_audit_access" widget="radio" invisible="is_parent_company != 'oui'"/>
-                            <field name="is_subsidiary" widget="radio"/>
-                            <field name="group_auditor_name" invisible="is_subsidiary != 'oui'"/>
-                        </group>
-                    </group>
-                    <separator string="Actionnariat (Identité, Montant, % de détention)"/>
-                    <field name="actionnariat_ids"/>
+                                    <separator string="Données Financières"/>
+                                    <field name="financial_data_ids">
+                                        <list editable="bottom">
+                                            <field name="report_type"/>
+                                            <field name="total_bilan"/>
+                                            <field name="chiffre_affaires"/>
+                                            <field name="resultat"/>
+                                        </list>
+                                    </field>
+                                </page>
+                            </notebook>
+                        </page>
 
-                    <!-- ====================================================================== -->
-                    <!-- SECTION 4: Données Financières -->
-                    <!-- ====================================================================== -->
-                    <separator string="4. DONNÉES FINANCIÈRES" style="font-weight: bold; font-size: 14pt; background-color: #ffebcd; padding: 5px; margin-top: 20px;"/>
-                    <field name="financial_data_ids"/>
+                        <!-- STEP 3: III. DOCUMENTS & CONFORMITÉ -->
+                        <page string="III. Conformité" name="step_3" invisible="current_step != 'step_3'">
+                            <notebook>
+                                <!-- TAB 1: AUDIT & BACKGROUND -->
+                                <page string="Audit &amp; Vérifications" name="step_3_audit">
+                                    <!-- Commissariat aux Comptes -->
+                                    <group string="Commissariat aux Comptes">
+                                        <group>
+                                            <field name="has_statutory_auditor" widget="radio"/>
+                                            <field name="cac_name" invisible="has_statutory_auditor != 'oui'"/>
+                                            
+                                            <!-- Questions dépendant de l'existence d'un CAC -->
+                                            <field name="cac_co_commissariat" widget="radio" invisible="has_statutory_auditor != 'oui'"/>
+                                            <field name="cac_co_commissariat_observation" invisible="cac_co_commissariat != 'oui'"/>
+                                            <field name="coca_name" invisible="cac_co_commissariat != 'oui'"/>
+                                            <field name="coca_legal_obligation" widget="radio" invisible="cac_co_commissariat != 'oui'"/>
+                                            <field name="coca_voluntary" widget="radio" invisible="cac_co_commissariat != 'oui'"/>
+                                        </group>
+                                        <group invisible="has_statutory_auditor != 'oui'">
+                                            <field name="cac_previous_non_renewal_reason" widget="radio"/>
+                                            <field name="cac_previous_non_renewal_reason_observation" invisible="cac_previous_non_renewal_reason != 'oui'"/>
+                                            
+                                            <field name="cac_previous_reports_reserves" widget="radio"/>
+                                            <field name="cac_previous_reports_reserves_observation" invisible="cac_previous_reports_reserves != 'oui'"/>
+                                            
+                                            <field name="cac_pressure_fees" widget="radio"/>
+                                            <field name="cac_pressure_fees_observation" invisible="cac_pressure_fees != 'oui'"/>
+                                            
+                                            <field name="cac_pressure_deadlines" widget="radio"/>
+                                            <field name="cac_pressure_deadlines_observation" invisible="cac_pressure_deadlines != 'oui'"/>
+                                        </group>
+                                        <group string="Autres">
+                                            <field name="cac_other_refusals" widget="radio"/>
+                                            <field name="cac_other_refusals_observation" invisible="cac_other_refusals != 'oui'"/>
+                                            
+                                            <field name="cac_frequent_changes" widget="radio"/>
+                                            <field name="cac_frequent_changes_observation" invisible="cac_frequent_changes != 'oui'"/>
+                                            
+                                            <field name="cac_observations"/>
+                                        </group>
+                                    </group>
 
-                    <!-- ====================================================================== -->
-                    <!-- SECTION 5: Informations Commissariat aux Comptes -->
-                    <!-- ====================================================================== -->
-                    <separator string="5. INFORMATIONS COMMISSARIAT AUX COMPTES" style="font-weight: bold; font-size: 14pt; background-color: #ffebcd; padding: 5px; margin-top: 20px;"/>
-                    <separator string="2. Informations relatives au commissariat aux comptes"/>
-                    <group>
-                        <group>
-                            <field name="has_statutory_auditor" widget="radio"/>
-                            <field name="cac_name" placeholder="Saisir le nom du CAC ou indiquer qu'il s'agit d'un premier mandat"/>
-                        </group>
-                        <group>
-                            <field name="has_coca" widget="radio"/>
-                            <field name="coca_legal_obligation" widget="radio" invisible="has_coca != 'oui'"/>
-                            <field name="coca_voluntary" widget="radio" invisible="has_coca != 'oui'"/>
-                            <field name="coca_name" placeholder="Non applicable si pas de co-commissaire" invisible="has_coca != 'oui'"/>
-                        </group>
-                    </group>
+                                    <!-- Background Checks -->
+                                    <group string="Background Checks">
+                                        <group>
+                                            <field name="check_dirigeants" widget="boolean_toggle"/>
+                                            <field name="check_key_officers" widget="boolean_toggle"/>
+                                            <field name="check_actionnaires_gt_20" widget="boolean_toggle"/>
+                                        </group>
+                                        <group>
+                                            <field name="background_check_moteur"/>
+                                            <field name="background_check_date"/>
+                                            <field name="background_check_keywords"/>
+                                            <field name="background_check_summary"/>
+                                            <field name="background_check_issues"/>
+                                        </group>
+                                    </group>
+                                </page>
 
-                    <!-- ====================================================================== -->
-                    <!-- SECTION 6: Background Checks -->
-                    <!-- ====================================================================== -->
-                    <separator string="6. BACKGROUND CHECKS" style="font-weight: bold; font-size: 14pt; background-color: #ffebcd; padding: 5px; margin-top: 20px;"/>
-                    <separator string="3. Recherche d'informations sur les dirigeants et actionnaires"/>
-                    <group string="Avons-nous procédé à une recherche d'informations portant sur :">
-                        <field name="check_dirigeants" widget="boolean_toggle"/>
-                        <field name="check_key_officers" widget="boolean_toggle"/>
-                        <field name="check_actionnaires_gt_20" widget="boolean_toggle"/>
-                    </group>
-                    <group string="Résultats des recherches">
-                        <field name="background_check_moteur"/>
-                        <field name="background_check_date"/>
-                        <field name="background_check_keywords"/>
-                        <field name="background_check_summary"/>
-                        <field name="background_check_issues"/>
-                    </group>
+                                <!-- TAB 2: RISQUES -->
+                                <page string="Évaluation des Risques" name="step_3_risks">
+                                    <group>
+                                        <group string="Intégrité &amp; Gouvernance">
+                                            <field name="risk_integrity" widget="radio"/>
+                                            <field name="risk_illegal_acts" widget="radio"/>
+                                            <field name="risk_governance_attitude" widget="radio"/>
+                                        </group>
+                                        <group string="Environnement de Contrôle">
+                                            <field name="risk_control_env" widget="radio"/>
+                                            <field name="risk_identify_risks" widget="radio"/>
+                                            <field name="risk_internal_control_quality" widget="radio"/>
+                                            <field name="risk_si_quality" widget="radio"/>
+                                        </group>
+                                        <group string="Opérationnel &amp; Financier">
+                                            <field name="risk_fraud" widget="radio"/>
+                                            <field name="risk_complexity" widget="radio"/>
+                                            <field name="risk_pressure_results" widget="radio"/>
+                                            <field name="risk_unusual_policies" widget="radio"/>
+                                            <field name="risk_competence" widget="radio"/>
+                                        </group>
+                                        <group string="Légal &amp; Continuité">
+                                            <field name="risk_tax_issues" widget="radio"/>
+                                            <field name="risk_non_compliance" widget="radio"/>
+                                            <field name="risk_compliance_investigations" widget="radio"/>
+                                            <field name="risk_related_parties" widget="radio"/>
+                                            <field name="risk_going_concern" widget="radio"/>
+                                            <field name="risk_sector_economic" widget="radio"/>
+                                            <field name="risk_going_concern_elements" widget="radio"/>
+                                            <field name="risk_market_authority" widget="radio"/>
+                                            <field name="risk_shareholder_conflicts" widget="radio"/>
+                                        </group>
+                                    </group>
+                                </page>
 
-                    <!-- ====================================================================== -->
-                    <!-- SECTION 7: Risques (Intégrité & Gouvernance) -->
-                    <!-- ====================================================================== -->
-                    <separator string="7. FACTEURS DE RISQUES GÉNÉRAUX - INTÉGRITÉ &amp; GOUVERNANCE" style="font-weight: bold; font-size: 14pt; background-color: #ffebcd; padding: 5px; margin-top: 20px;"/>
-                    <separator string="4. Facteurs de risques généraux (Intégrité &amp; Gouvernance)"/>
-                    <group>
-                        <field name="risk_integrity" widget="radio"/>
-                        <field name="risk_illegal_acts" widget="radio"/>
-                        <field name="risk_governance_attitude" widget="radio"/>
-                    </group>
+                                <!-- TAB 3: KYC & LBC/FT -->
+                                <page string="KYC &amp; LBC-FT" name="step_3_kyc">
+                                    <!-- LBC/FT -->
+                                    <group string="LBC/FT">
+                                        <field name="lbc_ft_risk_general" widget="radio"/>
+                                        <field name="lbc_ft_beneficiaire_identification" widget="radio" invisible="lbc_ft_risk_general != 'oui'"/>
+                                        <field name="appreciation_risque_activite" widget="radio"/>
+                                        <field name="appreciation_risque_sectoriel" widget="radio"/>
+                                        <field name="appreciation_risque_localisation" widget="radio"/>
+                                        <field name="appreciation_risque_actionnariat" widget="radio"/>
+                                        <field name="appreciation_risque_implication" widget="radio"/>
+                                    </group>
 
-                    <!-- ====================================================================== -->
-                    <!-- SECTION 8: Risques (Environnement de Contrôle) -->
-                    <!-- ====================================================================== -->
-                    <separator string="8. FACTEURS DE RISQUES - ENVIRONNEMENT DE CONTRÔLE" style="font-weight: bold; font-size: 14pt; background-color: #ffebcd; padding: 5px; margin-top: 20px;"/>
-                    <separator string="4. Facteurs de risques généraux (Environnement de Contrôle)"/>
-                    <group>
-                        <field name="risk_control_env" widget="radio"/>
-                        <field name="risk_identify_risks" widget="radio"/>
-                        <field name="risk_internal_control_quality" widget="radio"/>
-                        <field name="risk_si_quality" widget="radio"/>
-                    </group>
+                                    <!-- Identification Entité -->
+                                    <group string="Identification de l'Entité">
+                                        <group>
+                                            <field name="identification_date_entretien"/>
+                                            <field name="identification_representant_name"/>
+                                            <field name="identification_documents_obtained" widget="radio"/>
+                                            <field name="identification_documents_comment"/>
+                                        </group>
+                                        <group>
+                                            <field name="identification_commercial_docs" widget="radio"/>
+                                            <field name="identification_commercial_docs_comment"/>
+                                            <field name="identification_id_dirigeants" widget="radio"/>
+                                            <field name="identification_id_dirigeants_comment"/>
+                                            <field name="identification_vigilance_complementaire"/>
+                                            <field name="identification_entite_ok" widget="radio"/>
+                                            <field name="identification_conclusion"/>
+                                        </group>
+                                    </group>
+                                </page>
+                            </notebook>
+                        </page>
 
-                    <!-- ====================================================================== -->
-                    <!-- SECTION 9: Risques (Opérationnel & Financier) -->
-                    <!-- ====================================================================== -->
-                    <separator string="9. FACTEURS DE RISQUES - OPÉRATIONNEL &amp; FINANCIER" style="font-weight: bold; font-size: 14pt; background-color: #ffebcd; padding: 5px; margin-top: 20px;"/>
-                    <separator string="4. Facteurs de risques généraux (Opérationnel &amp; Financier)"/>
-                    <group>
-                        <field name="risk_fraud" widget="radio"/>
-                        <field name="risk_complexity" widget="radio"/>
-                        <field name="risk_pressure_results" widget="radio"/>
-                        <field name="risk_unusual_policies" widget="radio"/>
-                        <field name="risk_competence" widget="radio"/>
-                    </group>
+                        <!-- STEP 4: IV. CONDITIONS OPÉRATIONNELLES -->
+                        <page string="IV. Opérations" name="step_4" invisible="current_step != 'step_4'">
+                            <notebook>
+                                <!-- TAB 1: HONORAIRES -->
+                                <page string="Honoraires" name="step_4_fees">
+                                    <group string="Budget Envisagé">
+                                        <group>
+                                            <field name="budget_annual_hours"/>
+                                            <field name="budget_annual_kfcfa"/>
+                                            <field name="budget_consolidated_hours"/>
+                                            <field name="budget_consolidated_kfcfa"/>
+                                            <field name="budget_autres_hours"/>
+                                            <field name="budget_autres_kfcfa"/>
+                                            <field name="budget_total_hours"/>
+                                            <field name="budget_total_kfcfa"/>
+                                        </group>
+                                        <group>
+                                            <field name="previous_auditor_fees_annual"/>
+                                            <field name="previous_auditor_fees_consolidated"/>
+                                            <field name="fees_tender" widget="radio"/>
+                                            <field name="fees_tender_observation"/>
+                                            <field name="fees_gt_10_percent" widget="radio"/>
+                                            <field name="fees_gt_10_percent_observation"/>
+                                            <field name="fees_gt_25_percent" widget="radio"/>
+                                            <field name="fees_gt_25_percent_observation"/>
+                                        </group>
+                                    </group>
+                                    <field name="billing_scale_info" widget="text" readonly="1"/>
+                                </page>
 
-                    <!-- ====================================================================== -->
-                    <!-- SECTION 10: Risques (Légal & Continuité) -->
-                    <!-- ====================================================================== -->
-                    <separator string="10. FACTEURS DE RISQUES - LÉGAL &amp; CONTINUITÉ" style="font-weight: bold; font-size: 14pt; background-color: #ffebcd; padding: 5px; margin-top: 20px;"/>
-                    <separator string="4. Facteurs de risques généraux (Légal &amp; Continuité)"/>
-                    <group>
-                        <field name="risk_tax_issues" widget="radio"/>
-                        <field name="risk_non_compliance" widget="radio"/>
-                        <field name="risk_compliance_investigations" widget="radio"/>
-                        <field name="risk_related_parties" widget="radio"/>
-                        <field name="risk_going_concern" widget="radio"/>
-                        <field name="risk_sector_economic" widget="radio"/>
-                        <field name="risk_going_concern_elements" widget="radio"/>
-                        <field name="risk_market_authority" widget="radio"/>
-                        <field name="risk_shareholder_conflicts" widget="radio"/>
-                    </group>
+                                <!-- TAB 2: ÉQUIPE -->
+                                <page string="Équipe &amp; Compétence" name="step_4_team">
+                                    <group string="Équipe d'Audit Proposée">
+                                        <group>
+                                            <field name="associe_signataire"/>
+                                            <field name="associe_eqcr"/>
+                                            <field name="senior_manager"/>
+                                        </group>
+                                    </group>
+                                    <field name="team_member_ids">
+                                        <list editable="bottom">
+                                            <field name="function"/>
+                                            <field name="name"/>
+                                        </list>
+                                    </field>
 
-                    <!-- ====================================================================== -->
-                    <!-- SECTION: Commissariat aux comptes -->
-                    <!-- ====================================================================== -->
-                    <separator string="COMMISSARIAT AUX COMPTES" style="font-weight: bold; font-size: 14pt; background-color: #ffebcd; padding: 5px; margin-top: 20px;"/>
-                    <group>
-                        <field name="cac_previous_non_renewal_reason" widget="radio"/>
-                        <field name="cac_previous_reports_reserves" widget="radio"/>
-                        <field name="cac_pressure_fees" widget="radio"/>
-                        <field name="cac_pressure_deadlines" widget="radio"/>
-                    </group>
-                    <separator string="Co-commissariat aux comptes"/>
-                    <group>
-                        <field name="cac_co_commissariat" widget="radio"/>
-                    </group>
-                    <separator string="Autres professionnels"/>
-                    <group>
-                        <field name="cac_other_refusals" widget="radio"/>
-                        <field name="cac_frequent_changes" widget="radio"/>
-                    </group>
-                    <group>
-                        <field name="cac_observations" placeholder="Observations"/>
-                    </group>
+                                    <group string="Compétence">
+                                        <field name="competence_ok" widget="radio"/>
+                                        <field name="competence_observation"/>
+                                    </group>
+                                </page>
 
-                    <!-- ====================================================================== -->
-                    <!-- SECTION 11: LBC/FT -->
-                    <!-- ====================================================================== -->
-                    <separator string="11. LUTTE CONTRE LE BLANCHIMENT ET FINANCEMENT DU TERRORISME" style="font-weight: bold; font-size: 14pt; background-color: #ffebcd; padding: 5px; margin-top: 20px;"/>
-                    <separator string="5. Lutte contre le blanchiment et financement du terrorisme"/>
-                    <group>
-                        <field name="lbc_ft_risk_general" widget="radio"/>
-                        <field name="lbc_ft_beneficiaire_identification" widget="radio" invisible="lbc_ft_risk_general != 'oui'"/>
-                    </group>
+                                <!-- TAB 3: INDÉPENDANCE -->
+                                <page string="Indépendance" name="step_4_indep">
+                                    <group string="Conflits d'Intérêt">
+                                        <group>
+                                            <field name="indep_has_breach" widget="radio"/>
+                                            <field name="indep_has_breach_observation"/>
+                                            <field name="indep_auto_revision" widget="radio"/>
+                                            <field name="indep_auto_revision_analysis"/>
+                                            <field name="indep_incompatibility" widget="radio"/>
+                                            <field name="indep_incompatibility_observation"/>
+                                            <field name="indep_financial_dependence" widget="radio"/>
+                                            <field name="indep_financial_dependence_observation"/>
+                                        </group>
+                                        <group string="Liens">
+                                            <field name="indep_family_links" widget="radio"/>
+                                            <field name="indep_family_links_observation"/>
+                                            <field name="indep_personal_links" widget="radio"/>
+                                            <field name="indep_personal_links_observation"/>
+                                            <field name="indep_financial_links" widget="radio"/>
+                                            <field name="indep_financial_links_observation"/>
+                                            <field name="indep_links_obstacle" widget="radio"/>
+                                            <field name="indep_links_obstacle_observation"/>
+                                        </group>
+                                    </group>
+                                </page>
+                            </notebook>
+                        </page>
 
-                    <!-- ====================================================================== -->
-                    <!-- SECTION: Identification de l'entité -->
-                    <!-- ====================================================================== -->
-                    <separator string="IDENTIFICATION DE L'ENTITÉ" style="font-weight: bold; font-size: 14pt; background-color: #e6f3ff; padding: 5px; margin-top: 20px;"/>
-                    <group>
-                        <group>
-                            <field name="identification_date_entretien"/>
-                            <field name="identification_representant_name"/>
-                        </group>
-                        <group>
-                        </group>
-                    </group>
-                    
-                    <!-- Question 1: Documents officiels -->
-                    <group>
-                        <field name="identification_documents_obtained" widget="radio"/>
-                    </group>
-                    <group>
-                        <field name="identification_documents_comment" placeholder="Les documents obtenus datent de plus de trois mois. Documents à obtenir..."/>
-                    </group>
-                    
-                    <!-- Question 2: Documents commerciaux -->
-                    <group>
-                        <field name="identification_commercial_docs" widget="radio"/>
-                    </group>
-                    <group>
-                        <field name="identification_commercial_docs_comment" placeholder="Statuts et RCCM"/>
-                    </group>
-                    
-                    <!-- Question 3: Pièces d'identité dirigeants -->
-                    <group>
-                        <field name="identification_id_dirigeants" widget="radio"/>
-                    </group>
-                    <group>
-                        <field name="identification_id_dirigeants_comment" placeholder="En attente des copies de passeport ou CNI en cours de validité"/>
-                    </group>
-                    
-                    <!-- Questions complémentaires -->
-                    <group>
-                        <field name="identification_vigilance_complementaire" placeholder="L'équipe de la mission a pu rencontrer le gérant..."/>
-                        <field name="identification_entite_ok" widget="radio"/>
-                        <field name="identification_conclusion" placeholder="Nous avons procédé à l'identification"/>
-                    </group>
+                        <!-- STEP 5: DÉCISION FINALE -->
+                        <page string="V. Décision" name="step_final" invisible="current_step != 'step_final'">
+                            <notebook>
+                                <!-- TAB 1: ÉQUIPE FINALE -->
+                                <page string="Équipe Finale" name="step_5_team">
+                                    <group string="Équipe d'Audit Finale">
+                                        <group>
+                                            <field name="final_associe_signataire"/>
+                                            <field name="final_associe_eqcr"/>
+                                            <field name="final_senior_manager"/>
+                                        </group>
+                                    </group>
+                                    <field name="final_team_member_ids">
+                                        <list editable="bottom">
+                                            <field name="function"/>
+                                            <field name="name"/>
+                                        </list>
+                                    </field>
+                                </page>
 
-                    <!-- ====================================================================== -->
-                    <!-- SECTION: Appréciation du risque de blanchiment -->
-                    <!-- ====================================================================== -->
-                    <separator string="APPRÉCIATION DU RISQUE DE BLANCHIMENT ET/OU DE FINANCEMENT DU TERRORISME" style="font-weight: bold; font-size: 14pt; background-color: #e6f3ff; padding: 5px; margin-top: 20px;"/>
-                    <p class="text-muted" style="font-style: italic;">
-                        (Pour l'appréciation de ce risque, se référer à la procédure de lutte contre le blanchiment et le financement du terrorisme)
-                    </p>
-                    <group>
-                        <field name="appreciation_risque_activite" widget="radio"/>
-                        <field name="appreciation_risque_sectoriel" widget="radio"/>
-                        <field name="appreciation_risque_localisation" widget="radio"/>
-                        <field name="appreciation_risque_actionnariat" widget="radio"/>
-                        <field name="appreciation_risque_implication" widget="radio"/>
-                    </group>
+                                <!-- TAB 2: TRAÇABILITÉ & SIGNATURE -->
+                                <page string="Traçabilité &amp; Signature" name="step_5_sign">
+                                    <group string="Traçabilité">
+                                        <group string="Rédaction">
+                                            <field name="redacteur_id" readonly="1"/>
+                                            <field name="redacteur_function" readonly="1"/>
+                                            <field name="redacteur_date" readonly="1"/>
+                                            <field name="redacteur_visa" readonly="1"/>
+                                        </group>
+                                        <group string="Vérification">
+                                            <field name="verification_user_id"/>
+                                            <field name="verification_function"/>
+                                            <field name="verification_date"/>
+                                            <field name="verification_visa"/>
+                                        </group>
+                                        <group string="Approbation">
+                                            <field name="approbation_user_id"/>
+                                            <field name="approbation_function"/>
+                                            <field name="approbation_date"/>
+                                            <field name="approbation_visa"/>
+                                        </group>
+                                    </group>
+                                    
+                                    <separator string="Historique des Révisions"/>
+                                    <field name="revision_ids">
+                                        <list editable="bottom">
+                                            <field name="revision"/>
+                                            <field name="date"/>
+                                            <field name="objet"/>
+                                            <field name="auteur_id"/>
+                                        </list>
+                                    </field>
 
-                    <!-- ====================================================================== -->
-                    <!-- SECTION 12: Honoraires -->
-                    <!-- ====================================================================== -->
-                    <separator string="12. HONORAIRES" style="font-weight: bold; font-size: 14pt; background-color: #ffebcd; padding: 5px; margin-top: 20px;"/>
-                    <separator string="6. Honoraires"/>
-                    
-                    <!-- Budget d'honoraires envisagé -->
-                    <separator string="Budget d'honoraires envisagé"/>
-                    <group string="Comptes annuels">
-                        <field name="budget_annual_hours"/>
-                        <field name="budget_annual_kfcfa"/>
-                    </group>
-                    <group string="Comptes consolidés">
-                        <field name="budget_consolidated_hours"/>
-                        <field name="budget_consolidated_kfcfa"/>
-                    </group>
-                    <group string="Autres">
-                        <field name="budget_autres_hours"/>
-                        <field name="budget_autres_kfcfa"/>
-                    </group>
-                    <group string="TOTAL">
-                        <field name="budget_total_hours" readonly="1"/>
-                        <field name="budget_total_kfcfa" readonly="1"/>
-                    </group>
-
-                    <!-- Montant total des honoraires du commissaire aux comptes précédent -->
-                    <separator string="Montant total des honoraires du commissaire aux comptes précédent"/>
-                    <group>
-                        <field name="previous_auditor_fees_annual"/>
-                        <field name="previous_auditor_fees_consolidated"/>
-                    </group>
-
-                    <!-- Questions sur les honoraires et dépendance financière -->
-                    <group>
-                        <field name="fees_tender" widget="radio"/>
-                        <field name="fees_tender_observation" placeholder="Observation..."/>
-                    </group>
-                    <group>
-                        <field name="fees_gt_10_percent" widget="radio"/>
-                        <field name="fees_gt_10_percent_observation" placeholder="En cas de réponse positive, décrire les mesures de sauvegarde envisagées pour réduire le risque de dépendance financière..."/>
-                    </group>
-                    <group>
-                        <field name="fees_gt_25_percent" widget="radio"/>
-                        <field name="fees_gt_25_percent_observation" placeholder="En cas de réponse positive, décrire les mesures de sauvegarde envisagées pour réduire le risque de dépendance financière..."/>
-                    </group>
-
-                    <!-- Barème indicatif -->
-                    <separator string="Montant total du bilan et des produits d'exploitation et des produits financiers, hors taxes"/>
-                    <group>
-                        <field name="billing_scale_info" nolabel="1" readonly="1" widget="text"/>
-                    </group>
-
-                    <!-- ====================================================================== -->
-                    <!-- SECTION 13: Équipe & Compétence -->
-                    <!-- ====================================================================== -->
-                    <separator string="13. ÉQUIPE D'AUDIT &amp; COMPÉTENCE" style="font-weight: bold; font-size: 14pt; background-color: #ffebcd; padding: 5px; margin-top: 20px;"/>
-                    <separator string="7. Équipe d'audit proposée"/>
-                    <group>
-                        <field name="associe_signataire" placeholder="Ex: Ndèye Marième Fall"/>
-                        <field name="associe_eqcr" placeholder="Ex: N/A"/>
-                        <field name="senior_manager" placeholder="Ex: Mohamadou Lamine Loum"/>
-                    </group>
-                    
-                    <!-- Autres membres de l'équipe -->
-                    <group string="Autres membres de l'équipe">
-                        <field name="team_member_ids" nolabel="1">
-                            <list editable="bottom">
-                                <field name="function"/>
-                                <field name="name"/>
-                            </list>
-                        </field>
-                    </group>
-                    <separator string="8. Compétence"/>
-                    <group>
-                        <field name="competence_ok" widget="radio"/>
-                        <field name="competence_observation" placeholder="Observations..."/>
-                    </group>
-
-                    <!-- ====================================================================== -->
-                    <!-- SECTION: Équipe d'audit finale -->
-                    <!-- ====================================================================== -->
-                    <separator string="12. ÉQUIPE D'AUDIT FINALE" style="font-weight: bold; font-size: 14pt; background-color: #ffebcd; padding: 5px; margin-top: 20px;"/>
-                    <p class="text-muted">
-                        Sur la base des réponses aux questions précédentes, la mission sera placée sous la supervision de :
-                    </p>
-                    <group>
-                        <field name="final_associe_signataire" placeholder="Ex: Ndèye Marième Fall"/>
-                        <field name="final_associe_eqcr" placeholder="Ex: N/A"/>
-                        <field name="final_senior_manager" placeholder="Ex: Mohamadou Lamine LOUM"/>
-                    </group>
-                    
-                    <!-- Autres membres de l'équipe finale -->
-                    <group string="Autres membres de l'équipe">
-                        <field name="final_team_member_ids" nolabel="1">
-                            <list editable="bottom">
-                                <field name="function"/>
-                                <field name="name"/>
-                            </list>
-                        </field>
-                    </group>
-
-                    <!-- ====================================================================== -->
-                    <!-- SECTION 14: Indépendance -->
-                    <!-- ====================================================================== -->
-                    <separator string="14. INDÉPENDANCE, CONFLITS D'INTÉRÊT, IMPARTIALITÉ" style="font-weight: bold; font-size: 14pt; background-color: #ffebcd; padding: 5px; margin-top: 20px;"/>
-                    <separator string="13. Indépendance, conflits d'intérêt, impartialité"/>
-                    
-                    <group>
-                        <field name="indep_has_breach" widget="radio"/>
-                        <field name="indep_has_breach_observation" placeholder="La déclaration d'indépendance de la mission a été signée"/>
-                    </group>
-                    
-                    <group>
-                        <field name="indep_auto_revision" widget="radio"/>
-                        <field name="indep_auto_revision_analysis" placeholder="Non applicable"/>
-                    </group>
-                    
-                    <separator string="Avons-nous identifié :"/>
-                    <group>
-                        <field name="indep_family_links" widget="radio"/>
-                        <field name="indep_family_links_observation" placeholder="Observation..."/>
-                    </group>
-                    <group>
-                        <field name="indep_personal_links" widget="radio"/>
-                        <field name="indep_personal_links_observation" placeholder="Observation..."/>
-                    </group>
-                    <group>
-                        <field name="indep_financial_links" widget="radio"/>
-                        <field name="indep_financial_links_observation" placeholder="Observation..."/>
-                    </group>
-                    <group>
-                        <field name="indep_links_obstacle" widget="radio"/>
-                        <field name="indep_links_obstacle_observation" placeholder="Observation..."/>
-                    </group>
-                    
-                    <group>
-                        <field name="indep_incompatibility" widget="radio"/>
-                        <field name="indep_incompatibility_observation" placeholder="Observation..."/>
-                    </group>
-                    
-                    <group>
-                        <field name="indep_financial_dependence" widget="radio"/>
-                        <field name="indep_financial_dependence_observation" placeholder="Observation..."/>
-                    </group>
-
-                    <!-- ====================================================================== -->
-                    <!-- SECTION 15: Décision Finale & Approbation -->
-                    <!-- ====================================================================== -->
-                    <separator string="15. DÉCISION FINALE &amp; APPROBATION" style="font-weight: bold; font-size: 14pt; background-color: #ffebcd; padding: 5px; margin-top: 20px;"/>
-                    <separator string="Décision finale"/>
-                    <group>
-                        <group>
-                            <field name="decision_finale" widget="radio" required="1"/>
-                            <field name="vigilance_level" widget="radio" required="1"/>
-                        </group>
-                    </group>
-                    <separator string="13. Approbation (Signature)"/>
-                    <group>
-                        <field name="associe_signataire" readonly="1"/>
-                        <field name="signature_image" widget="signature" options="{'full_name': 'associe_signataire'}" class="oe_signature_form"/>
-                    </group>
-                    <div class="alert alert-info" role="alert">
-                        <strong>Note:</strong> La signature de l'associé signataire est obligatoire pour valider la décision.
-                    </div>
-
+                                    <group string="Décision &amp; Signature" style="margin-top: 20px; background-color: #f8f9fa; padding: 15px; border-radius: 5px;">
+                                        <group>
+                                            <field name="decision_finale" widget="radio"/>
+                                            <field name="vigilance_level" widget="radio"/>
+                                        </group>
+                                        <group>
+                                            <field name="signature_image" widget="signature" options="{'full_name': 'associe_signataire'}" class="oe_signature_form"/>
+                                        </group>
+                                    </group>
+                                </page>
+                            </notebook>
+                        </page>
+                    </notebook>
                 </sheet>
                 <!-- Chatter (Suivi et Communication) -->
                 <div class="oe_chatter">
