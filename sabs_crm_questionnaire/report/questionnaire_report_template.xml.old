@@ -1,0 +1,281 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_questionnaire_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <!-- CSS personnalisé pour reproduire la mise en forme Word -->
+                        <style type="text/css">
+                            .header-table {
+                                width: 100%;
+                                margin-bottom: 20px;
+                                border-collapse: collapse;
+                            }
+                            .header-table th, .header-table td {
+                                background-color: #f2f2f2;
+                                font-weight: bold;
+                                border: 1px solid #ccc;
+                                padding: 8px;
+                                text-align: left;
+                            }
+                            .header-table td {
+                                font-weight: normal;
+                            }
+                            .section-header {
+                                background-color: #ffebcd;
+                                padding: 10px;
+                                margin-top: 20px;
+                                margin-bottom: 10px;
+                                border-left: 5px solid #ffa500;
+                                font-weight: bold;
+                                font-size: 14pt;
+                            }
+                            .question-group {
+                                margin-bottom: 15px;
+                                border-bottom: 1px dashed #eee;
+                                padding-bottom: 10px;
+                            }
+                            .signature-box {
+                                border: 2px solid #000;
+                                padding: 20px;
+                                text-align: center;
+                                height: 120px;
+                                width: 350px;
+                                margin: 20px auto;
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                            }
+                            .data-table {
+                                width: 100%;
+                                border-collapse: collapse;
+                                margin-bottom: 20px;
+                            }
+                            .data-table th {
+                                background-color: #f2f2f2;
+                                border: 1px solid #ccc;
+                                padding: 8px;
+                                text-align: left;
+                                font-weight: bold;
+                            }
+                            .data-table td {
+                                border: 1px solid #ccc;
+                                padding: 8px;
+                            }
+                            .decision-section {
+                                background-color: #ffe6e6;
+                                padding: 15px;
+                                margin-top: 20px;
+                                border: 2px solid #ff9999;
+                            }
+                            h2 {
+                                color: #004d99;
+                                text-align: center;
+                                margin-bottom: 30px;
+                            }
+                            .info-label {
+                                font-weight: bold;
+                                color: #333;
+                            }
+                        </style>
+
+                        <!-- Titre principal -->
+                        <h2>Questionnaire Acceptation nouveau mandat</h2>
+
+                        <!-- Tableau d'en-tête de traçabilité (Rédaction, Vérification, Approbation) -->
+                        <table class="header-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 15%;"></th>
+                                    <th style="width: 30%;">Nom</th>
+                                    <th style="width: 25%;">FONCTION</th>
+                                    <th style="width: 30%;">Date et VISA</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Rédaction</strong></td>
+                                    <td><t t-esc="doc.redacteur_id.name or 'N/A'"/></td>
+                                    <td>Rédacteur</td>
+                                    <td><t t-esc="doc.date_creation or 'N/A'"/></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Vérification</strong></td>
+                                    <td><t t-esc="doc.verification_name or 'N/A'"/></td>
+                                    <td>Sénior Manager (ex.)</td>
+                                    <td></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Approbation</strong></td>
+                                    <td><t t-esc="doc.approbation_name or 'N/A'"/></td>
+                                    <td>Associé signataire (ex.)</td>
+                                    <td></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- Section 1: Informations relatives à l'entité -->
+                        <div class="section-header">1. Informations relatives à l'entité</div>
+                        <div class="question-group">
+                            <p><span class="info-label">Client:</span> <t t-esc="doc.partner_id.name or 'N/A'"/></p>
+                            <p><span class="info-label">Adresse:</span> <t t-esc="doc.entity_address or 'N/A'"/></p>
+                            <p><span class="info-label">Forme juridique:</span> <t t-esc="doc.legal_form or 'N/A'"/></p>
+                            <p><span class="info-label">Secteur d'activité:</span> <t t-esc="doc.activity_sector or 'N/A'"/></p>
+                            <p><span class="info-label">Opérations internationales:</span> <t t-esc="doc.has_international_ops or 'N/A'"/></p>
+                            <p><span class="info-label">Société cotée:</span> <t t-esc="doc.is_listed or 'N/A'"/></p>
+                            <p t-if="doc.is_listed == 'oui'"><span class="info-label">Marché de cotation:</span> <t t-esc="doc.cotation_market or 'N/A'"/></p>
+                            <p><span class="info-label">Appartenance à un groupe:</span> <t t-esc="doc.is_group_member or 'N/A'"/></p>
+                            <p t-if="doc.is_group_member == 'oui'"><span class="info-label">Nom du groupe:</span> <t t-esc="doc.group_name or 'N/A'"/></p>
+                        </div>
+
+                        <!-- Tableau Actionnariat -->
+                        <h4>Actionnariat</h4>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Identité des détenteurs du capital</th>
+                                    <th>Montant en FCFA</th>
+                                    <th>% de détention</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-if="doc.actionnariat_ids">
+                                    <t t-foreach="doc.actionnariat_ids" t-as="actionnaire">
+                                        <tr>
+                                            <td><t t-esc="actionnaire.name"/></td>
+                                            <td><t t-esc="'{:,.0f}'.format(actionnaire.montant_fcfa)"/></td>
+                                            <td><t t-esc="'{:.2f}'.format(actionnaire.pourcentage_detention)"/> %</td>
+                                        </tr>
+                                    </t>
+                                </t>
+                                <t t-else="">
+                                    <tr>
+                                        <td colspan="3" style="text-align: center;">Aucune donnée d'actionnariat</td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+
+                        <!-- Section 2: Informations relatives au commissariat aux comptes -->
+                        <div class="section-header">2. Informations relatives au commissariat aux comptes</div>
+                        <div class="question-group">
+                            <p><span class="info-label">L'entité a-t-elle un commissaire aux comptes ?</span> <t t-esc="doc.has_statutory_auditor or 'N/A'"/></p>
+                            <p><span class="info-label">Nom du commissaire aux comptes en fonction:</span> <t t-esc="doc.cac_name or 'N/A'"/></p>
+                            <p><span class="info-label">La société est-elle dotée de plusieurs commissaires aux comptes ?</span> <t t-esc="doc.has_coca or 'N/A'"/></p>
+                            <div t-if="doc.has_coca == 'oui'" style="margin-left: 20px;">
+                                <p><span class="info-label">• En application d'une obligation légale ?</span> <t t-esc="doc.coca_legal_obligation or 'N/A'"/></p>
+                                <p><span class="info-label">• Sur une base volontaire ?</span> <t t-esc="doc.coca_voluntary or 'N/A'"/></p>
+                                <p><span class="info-label">Nom du co-commissaire aux comptes en fonction:</span> <t t-esc="doc.coca_name or 'N/A'"/></p>
+                            </div>
+                        </div>
+
+                        <!-- Section 4: Données Financières -->
+                        <div class="section-header">4. Principales données financières (2023)</div>
+                        <table class="data-table">
+                            <tbody>
+                                <tr>
+                                    <td><strong>Total Bilan 2023</strong></td>
+                                    <td><t t-esc="'{:,.0f}'.format(doc.bilan_2023)"/> FCFA</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Chiffre d'affaires 2023</strong></td>
+                                    <td><t t-esc="'{:,.0f}'.format(doc.ca_2023)"/> FCFA</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Résultat 2023</strong></td>
+                                    <td><t t-esc="'{:,.0f}'.format(doc.resultat_2023)"/> FCFA</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- Section 5: LBC/FT -->
+                        <div class="section-header">5. Lutte contre le blanchiment et financement du terrorisme</div>
+                        <div class="question-group">
+                            <p><span class="info-label">Risques LBC/FT identifiés ?</span> <t t-esc="doc.lbc_ft_risk_general or 'N/A'"/></p>
+                            <p><span class="info-label">Date d'entretien:</span> <t t-esc="doc.lbc_ft_date_entretien or 'N/A'"/></p>
+                            <p><span class="info-label">Représentant de l'entité:</span> <t t-esc="doc.lbc_ft_representant_name or 'N/A'"/></p>
+                            <p><span class="info-label">Documents légaux obtenus ?</span> <t t-esc="doc.lbc_ft_documents_ok or 'N/A'"/></p>
+                            <p><span class="info-label">Appréciation risque (Activité):</span> <t t-esc="doc.lbc_ft_appreciation_activite or 'N/A'"/></p>
+                        </div>
+
+                        <!-- Section 6: Honoraires -->
+                        <div class="section-header">6. Honoraires</div>
+                        <div class="question-group">
+                            <p><span class="info-label">Budget annuel (Heures):</span> <t t-esc="doc.budget_annual_hours or '0'"/> heures</p>
+                            <p><span class="info-label">Budget annuel (FCFA):</span> <t t-esc="'{:,.0f}'.format(doc.budget_annual_fcfa)"/> FCFA</p>
+                            <p><span class="info-label">Appel d'offres ?</span> <t t-esc="doc.is_fee_tender or 'N/A'"/></p>
+                            <p><span class="info-label">Honoraires &gt; 10 % CA cabinet ?</span> <t t-esc="doc.is_fee_gt_10_percent_cabinet or 'N/A'"/></p>
+                            <p><span class="info-label">Honoraires &gt; 25 % CA signataire ?</span> <t t-esc="doc.is_fee_gt_25_percent_signataire or 'N/A'"/></p>
+                        </div>
+
+                        <!-- Section 7: Équipe d'audit -->
+                        <div class="section-header">7. Équipe d'audit proposée</div>
+                        <div class="question-group">
+                            <p><span class="info-label">Associé signataire:</span> <t t-esc="doc.associe_signataire_id.name or 'N/A'"/></p>
+                            <p><span class="info-label">Sénior Manager / Manager:</span> <t t-esc="doc.senior_manager_id.name or 'N/A'"/></p>
+                            <p><span class="info-label">Compétence requise disponible ?</span> <t t-esc="doc.competence_ok or 'N/A'"/></p>
+                        </div>
+
+                        <!-- Section 13: Indépendance -->
+                        <div class="section-header">13. Indépendance, conflits d'intérêt, impartialité</div>
+                        <div class="question-group">
+                            <p><span class="info-label">Éléments portant atteinte à l'indépendance ?</span> <t t-esc="doc.indep_has_breach or 'N/A'"/></p>
+                            <p><span class="info-label">Situation d'auto-révision ?</span> <t t-esc="doc.indep_auto_revision or 'N/A'"/></p>
+                            <p><span class="info-label">Liens familiaux ?</span> <t t-esc="doc.indep_family_links or 'N/A'"/></p>
+                            <p><span class="info-label">Liens financiers ?</span> <t t-esc="doc.indep_financial_links or 'N/A'"/></p>
+                            <p><span class="info-label">Situation d'incompatibilité ?</span> <t t-esc="doc.indep_incompatibility or 'N/A'"/></p>
+                        </div>
+
+                        <!-- Décision Finale -->
+                        <div class="decision-section">
+                            <h3 style="margin-top: 0; color: #cc0000;">DÉCISION FINALE</h3>
+                            <p style="font-size: 12pt;"><span class="info-label">Décision:</span>
+                                <strong>
+                                    <t t-if="doc.decision_finale == 'accepted'">✓ ACCEPTATION DU MANDAT</t>
+                                    <t t-if="doc.decision_finale == 'refused'">✗ REFUS</t>
+                                    <t t-if="not doc.decision_finale">N/A</t>
+                                </strong>
+                            </p>
+                            <p style="font-size: 12pt;"><span class="info-label">Niveau de Vigilance LBC/FT:</span>
+                                <strong>
+                                    <t t-if="doc.vigilance_level == 'standard'">Sans vigilance renforcée LBC/FT</t>
+                                    <t t-if="doc.vigilance_level == 'enhanced'">Avec vigilance renforcée LBC/FT</t>
+                                    <t t-if="not doc.vigilance_level">N/A</t>
+                                </strong>
+                            </p>
+                        </div>
+
+                        <!-- Section Signature -->
+                        <div class="section-header">Approbation et Signature</div>
+                        <p><span class="info-label">Associé Signataire:</span> <t t-esc="doc.associe_signataire_id.name or 'N/A'"/></p>
+
+                        <div class="signature-box">
+                            <t t-if="doc.signature_image">
+                                <img t-att-src="'data:image/png;base64,%s' % doc.signature_image.decode('utf-8')"
+                                     style="max-width: 100%; max-height: 100px;"/>
+                            </t>
+                            <t t-else="">
+                                <p style="color: #999;">ESPACE SIGNATURE ÉLECTRONIQUE (Non Signé)</p>
+                            </t>
+                        </div>
+                        <p style="text-align: center; font-style: italic; color: #666;">
+                            (Signature obligatoire de l'Associé signataire)
+                        </p>
+
+                        <!-- Pied de page avec informations -->
+                        <div style="margin-top: 40px; border-top: 2px solid #004d99; padding-top: 10px;">
+                            <p style="font-size: 9pt; color: #666;">
+                                Document généré le <t t-esc="context_timestamp(datetime.datetime.now()).strftime('%d/%m/%Y à %H:%M')"/>
+                            </p>
+                            <p style="font-size: 9pt; color: #666;">
+                                Référence: <t t-esc="doc.name"/>
+                            </p>
+                        </div>
+
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>
